@@ -1,58 +1,58 @@
-# ADR-0003: Soft delete com anonimizacao pra LGPD
+# ADR-0003: Soft delete com anonimização pra LGPD
 
 - **Status:** Aceita
 - **Tags:** lgpd, dados, compliance
 
 ## Contexto
 
-Usuario pode pedir exclusao de conta. LGPD exige que dados pessoais sejam removidos. Mas:
+Usuário pode pedir exclusão de conta. LGPD exige que dados pessoais sejam removidos. Mas:
 
-- Pedidos antigos precisam existir pra contabilidade (5 anos minimo)
-- Vendedor precisa do historico pra contestar disputas
-- Metricas agregadas nao podem quebrar
+- Pedidos antigos precisam existir pra contabilidade (5 anos mínimo)
+- Vendedor precisa do histórico pra contestar disputas
+- Métricas agregadas não podem quebrar
 
-Deletar fisicamente quebra integridade referencial e historico.
+Deletar fisicamente quebra integridade referencial e histórico.
 
-## Decisao
+## Decisão
 
-Soft delete + anonimizacao seletiva.
+Soft delete + anonimização seletiva.
 
 ```
-Usuario pede exclusao:
+Usuário pede exclusão:
 1. Flag deleted_at = now()
-2. Job assincrono anonimiza dados pessoais:
-   - nome → "Usuario Removido"
+2. Job assíncrono anonimiza dados pessoais:
+   - nome → "Usuário Removido"
    - email → hash@removed.internal
    - telefone → null
    - endereco → null
-3. Pedidos mantem: id, valores, status, timestamps
-4. Avaliacoes mantem: nota, texto (se nao identificavel)
+3. Pedidos mantêm: id, valores, status, timestamps
+4. Avaliações mantêm: nota, texto (se não identificável)
 ```
 
-Retencao: dados anonimizados ficam 5 anos, depois hard delete.
+Retenção: dados anonimizados ficam 5 anos, depois hard delete.
 
 ## Justificativa
 
 **Hard delete imediato**
 - Quebra FK dos pedidos
-- Perde historico de vendas
-- Auditoria fica impossivel
+- Perde histórico de vendas
+- Auditoria fica impossível
 
 **Soft delete sem anonimizar**
-- Dado pessoal continua la, so escondido
-- Nao atende LGPD de verdade
-- Risco juridico
+- Dado pessoal continua lá, só escondido
+- Não atende LGPD de verdade
+- Risco jurídico
 
-**Soft delete + anonimizacao**
+**Soft delete + anonimização**
 - Atende LGPD (dado pessoal some)
-- Mantem integridade referencial
-- Historico preservado sem identificar pessoa
+- Mantém integridade referencial
+- Histórico preservado sem identificar pessoa
 
-Trade-off: queries precisam filtrar deleted_at. Indice parcial ajuda, mas e mais uma coisa pra lembrar.
+Trade-off: queries precisam filtrar deleted_at. Índice parcial ajuda, mas é mais uma coisa pra lembrar.
 
-## Consequencias
+## Consequências
 
-- Compliant com LGPD desde o inicio
-- Job de anonimizacao roda em ate 72h (exigencia legal)
-- Relatorios precisam de logica pra "Usuario Removido"
-- Backup tambem precisa respeitar (restaurar nao pode "ressuscitar" dados)
+- Compliant com LGPD desde o início
+- Job de anonimização roda em até 72h (exigência legal)
+- Relatórios precisam de lógica pra "Usuário Removido"
+- Backup também precisa respeitar (restaurar não pode "ressuscitar" dados)

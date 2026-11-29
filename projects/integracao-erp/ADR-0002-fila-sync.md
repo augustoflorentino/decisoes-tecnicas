@@ -1,21 +1,21 @@
-# ADR-0002: Fila de sincronizacao com retry e dead letter
+# ADR-0002: Fila de sincronização com retry e dead letter
 
 - **Status:** Aceita
-- **Tags:** sync, filas, resiliencia
+- **Tags:** sync, filas, resiliência
 
 ## Contexto
 
-Sincronizacao com ERP falha por varios motivos:
-- ERP fora do ar (manutencao noturna)
-- Timeout (operacao pesada)
-- Erro de validacao (dado invalido no ERP)
+Sincronização com ERP falha por vários motivos:
+- ERP fora do ar (manutenção noturna)
+- Timeout (operação pesada)
+- Erro de validação (dado inválido no ERP)
 - Rate limit
 
 Sistema precisa ser resiliente sem perder dados.
 
-## Decisao
+## Decisão
 
-Fila de sincronizacao com estrategia de retry diferenciada.
+Fila de sincronização com estratégia de retry diferenciada.
 
 ```sql
 sync_jobs (
@@ -32,10 +32,10 @@ sync_jobs (
 )
 ```
 
-Estrategia de retry por tipo de erro:
+Estratégia de retry por tipo de erro:
 - Timeout/5xx: retry com backoff (1min, 5min, 30min, 2h)
-- Rate limit: retry apos janela informada pelo ERP
-- Validacao (4xx): dead letter imediato (nao vai resolver com retry)
+- Rate limit: retry após janela informada pelo ERP
+- Validação (4xx): dead letter imediato (não vai resolver com retry)
 - Desconhecido: retry 3x, depois dead letter
 
 Dead letter queue tem dashboard pra operador revisar e reprocessar manualmente.
@@ -50,16 +50,16 @@ Dead letter queue tem dashboard pra operador revisar e reprocessar manualmente.
 **Fail fast (sem retry)**
 - Simples
 - Mas perde dado em falha transiente
-- Usuario tem que reenviar manualmente
+- Usuário tem que reenviar manualmente
 
 **Retry com limite + dead letter**
-- Falhas transitorias resolvem sozinhas
-- Falhas permanentes vao pra analise
-- Fila nao cresce infinitamente
+- Falhas transitórias resolvem sozinhas
+- Falhas permanentes vão pra análise
+- Fila não cresce infinitamente
 
-## Consequencias
+## Consequências
 
-- 95% dos erros transitorios resolvem com retry
+- 95% dos erros transitórios resolvem com retry
 - Dead letter tem < 1% dos jobs
 - Dashboard de sync mostra status em tempo real
 - Alerta quando dead letter cresce

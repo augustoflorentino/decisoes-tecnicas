@@ -1,6 +1,6 @@
 # Programa Fidelidade
 
-Sistema de fidelizacao com acumulo de pontos, niveis, campanhas e resgates.
+Sistema de fidelização com acúmulo de pontos, níveis, campanhas e resgates.
 
 ## Stack
 
@@ -12,8 +12,8 @@ Sistema de fidelizacao com acumulo de pontos, niveis, campanhas e resgates.
 ## ADRs
 
 - [ADR-0001 - Ledger de pontos com double-entry](ADR-0001-ledger.md)
-- [ADR-0002 - Niveis calculados vs armazenados](ADR-0002-niveis.md)
-- [ADR-0003 - Expiracao de pontos com janela de graca](ADR-0003-expiracao.md)
+- [ADR-0002 - Níveis calculados vs armazenados](ADR-0002-niveis.md)
+- [ADR-0003 - Expiração de pontos com janela de graça](ADR-0003-expiracao.md)
 
 ## Trade-offs
 

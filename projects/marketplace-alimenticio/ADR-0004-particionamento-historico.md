@@ -1,54 +1,54 @@
-# ADR-0004: Particionamento de tabelas de historico
+# ADR-0004: Particionamento de tabelas de histórico
 
 - **Status:** Aceita
-- **Tags:** banco, performance, historico
+- **Tags:** banco, performance, histórico
 
 ## Contexto
 
-Tabela de logs de preco vai crescer rapido. Cada alteracao de preco (automatica por validade) gera registro. Estimativa: ~500k linhas/dia.
+Tabela de logs de preço vai crescer rápido. Cada alteração de preço (automática por validade) gera registro. Estimativa: ~500k linhas/dia.
 
-Sem particionar desde o inicio, em poucos meses:
-- Queries de historico vao degradar
+Sem particionar desde o início, em poucos meses:
+- Queries de histórico vão degradar
 - Backup vai demorar demais
 - VACUUM vai travar a tabela
 
-## Decisao
+## Decisão
 
-Particionamento por range de data (mes) no Postgres nativo desde o dia 1.
+Particionamento por range de data (mês) no Postgres nativo desde o dia 1.
 
 ```sql
--- preco_historico particionado por mes
+-- preco_historico particionado por mês
 preco_historico_2025_08
 preco_historico_2025_09
 ...
 ```
 
-Retencao: particoes > 12 meses movidas pra cold storage (S3 + Athena), depois dropadas do Postgres.
+Retenção: partições > 12 meses movidas pra cold storage (S3 + Athena), depois dropadas do Postgres.
 
 ## Justificativa
 
 **Sharding por produto_id**
-- Distribui bem, mas query de "todos os precos do mes" fica lenta
+- Distribui bem, mas query de "todos os preços do mês" fica lenta
 - Complexidade de roteamento
-- Nao resolve o problema de volume total
+- Não resolve o problema de volume total
 
-**Tabela separada por mes (manual)**
-- Funciona, mas aplicacao precisa saber qual tabela consultar
-- Migracao de dados manual
+**Tabela separada por mês (manual)**
+- Funciona, mas aplicação precisa saber qual tabela consultar
+- Migração de dados manual
 - Propenso a erro
 
 **Particionamento nativo**
-- Postgres roteia automatico
-- DROP PARTITION e instantaneo (sem VACUUM)
-- Backup pode ser por particao
-- Aplicacao nao muda (query normal)
+- Postgres roteia automático
+- DROP PARTITION é instantâneo (sem VACUUM)
+- Backup pode ser por partição
+- Aplicação não muda (query normal)
 
-Trade-off: schema migration mais chato. Criar particao nova todo mes via job automatizado.
+Trade-off: schema migration mais chato. Criar partição nova todo mês via job automatizado.
 
-## Consequencias
+## Consequências
 
-- Queries de historico rapidas (indice local na particao)
-- Backup leve (so particoes recentes)
-- Job mensal cria particao do proximo mes (cron no primeiro dia)
-- Dados antigos acessiveis via Athena quando necessario
-- Prisma nao entende particao nativamente - raw query pra DDL
+- Queries de histórico rápidas (índice local na partição)
+- Backup leve (só partições recentes)
+- Job mensal cria partição do próximo mês (cron no primeiro dia)
+- Dados antigos acessíveis via Athena quando necessário
+- Prisma não entende partição nativamente - raw query pra DDL

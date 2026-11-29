@@ -1,40 +1,40 @@
 # TRD-0002: Monolito modular vs Microservices
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na stack inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na stack inicial)
 
 ## Contexto
 
-Tres dominios principais: vendedor, cliente, admin. Cada um com regras diferentes.
+Três domínios principais: vendedor, cliente, admin. Cada um com regras diferentes.
 
-Questao: separar em servicos desde o inicio ou comecar monolito?
+Questão: separar em serviços desde o início ou começar monolito?
 
-Restricoes:
+Restrições:
 - Time de 3 devs
 - Precisa entregar MVP em 3 meses
-- Dominios ainda nao estao 100% definidos
+- Domínios ainda não estão 100% definidos
 
-## Opcoes
+## Opções
 
-### A: Microservices desde o inicio
+### A: Microservices desde o início
 - **Pros:** Escala independente, deploys isolados, fronteiras claras
-- **Contras:** Overhead de infra, complexidade de comunicacao, latencia entre servicos, debugging distribuido
+- **Contras:** Overhead de infra, complexidade de comunicação, latência entre serviços, debugging distribuído
 
 ### B: Monolito modular
-- **Pros:** Deploy simples, debugging facil, refatorar barato, time pequeno consegue manter
-- **Contras:** Escala junto (tudo ou nada), acoplamento pode crescer se nao cuidar
+- **Pros:** Deploy simples, debugging fácil, refatorar barato, time pequeno consegue manter
+- **Contras:** Escala junto (tudo ou nada), acoplamento pode crescer se não cuidar
 
 ### C: Monolito agora, microservices depois
-- **Pros:** Velocidade agora, aprende o dominio, extrai quando tiver certeza
-- **Contras:** Migracao dolorosa se deixar acoplar demais
+- **Pros:** Velocidade agora, aprende o domínio, extrai quando tiver certeza
+- **Contras:** Migração dolorosa se deixar acoplar demais
 
-## Decisao
+## Decisão
 
-**Opcao B: Monolito modular** com fronteiras claras entre modulos.
+**Opção B: Monolito modular** com fronteiras claras entre módulos.
 
-Estrutura de pastas separa vendedor/cliente/admin. Comunicacao entre modulos via interfaces, nao imports diretos. Quando (se) precisar extrair, os cortes ja estao definidos.
+Estrutura de pastas separa vendedor/cliente/admin. Comunicação entre módulos via interfaces, não imports diretos. Quando (se) precisar extrair, os cortes já estão definidos.
 
 ## Riscos
 
-- Desenvolvedores ignorarem as fronteiras - mitigacao: lint de arquitetura, PR review focado nisso
-- Performance de um modulo afetar outros - mitigacao: monitoramento por modulo, circuit breaker interno se precisar
+- Desenvolvedores ignorarem as fronteiras - mitigação: lint de arquitetura, PR review focado nisso
+- Performance de um módulo afetar outros - mitigação: monitoramento por módulo, circuit breaker interno se precisar

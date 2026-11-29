@@ -2,12 +2,12 @@
 
 ## ADR
 
-Registro de decisao tecnica. Usa quando a decisao ja foi tomada ou ta quase la.
+Registro de decisão técnica. Usa quando a decisão já foi tomada ou tá quase lá.
 
 [adr.md](adr.md)
 
 ## Trade-off
 
-Analise comparativa entre opcoes. Usa quando ainda ta avaliando alternativas.
+Análise comparativa entre opções. Usa quando ainda tá avaliando alternativas.
 
 [tradeoff.md](tradeoff.md)

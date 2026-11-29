@@ -1,13 +1,13 @@
-# TRD-0000: [Titulo]
+# TRD-0000: [Título]
 
-- **Status:** Em analise | Concluida
+- **Status:** Em análise | Concluída
 - **ADR resultante:** [ADR-XXXX](link)
 
 ## Contexto
 
-Qual problema? Quais restricoes?
+Qual problema? Quais restrições?
 
-## Opcoes
+## Opções
 
 ### A: [Nome]
 - **Pros:** ...
@@ -17,7 +17,7 @@ Qual problema? Quais restricoes?
 - **Pros:** ...
 - **Contras:** ...
 
-## Decisao
+## Decisão
 
 Qual e por que.
 

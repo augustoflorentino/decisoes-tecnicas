@@ -1,23 +1,23 @@
-# ADR-0002: Agregacoes pre-computadas em janelas fixas
+# ADR-0002: Agregações pré-computadas em janelas fixas
 
 - **Status:** Aceita
-- **Tags:** analytics, performance, agregacao
-- **Trade-off:** [TRD-0002 - Agregacoes pre-computadas vs query-time](TRD-0002-agregacoes-tempo.md)
+- **Tags:** analytics, performance, agregação
+- **Trade-off:** [TRD-0002 - Agregações pré-computadas vs query-time](TRD-0002-agregacoes-tempo.md)
 
 ## Contexto
 
-Dashboard mostra metricas agregadas: usuarios ativos, eventos por tipo, conversoes. Cada refresh do dashboard dispara queries.
+Dashboard mostra métricas agregadas: usuários ativos, eventos por tipo, conversões. Cada refresh do dashboard dispara queries.
 
-Problema: query sobre 30 dias de dados com 100M eventos e lenta, mesmo no ClickHouse. Usuario espera resposta instantanea.
+Problema: query sobre 30 dias de dados com 100M eventos é lenta, mesmo no ClickHouse. Usuário espera resposta instantânea.
 
-## Decisao
+## Decisão
 
-Agregacoes pre-computadas em janelas fixas via materialized views.
+Agregações pré-computadas em janelas fixas via materialized views.
 
 Janelas:
-- Por minuto (ultimas 24 horas)
-- Por hora (ultimos 30 dias)
-- Por dia (historico completo)
+- Por minuto (últimas 24 horas)
+- Por hora (últimos 30 dias)
+- Por dia (histórico completo)
 
 ```sql
 CREATE MATERIALIZED VIEW events_hourly
@@ -34,36 +34,36 @@ FROM events
 GROUP BY tenant_id, event_type, hour
 ```
 
-Queries do dashboard usam a view agregada, nao a tabela raw.
+Queries do dashboard usam a view agregada, não a tabela raw.
 
 ## Justificativa
 
 **Query-time aggregation sempre**
-- Flexibilidade maxima (qualquer corte de dados)
+- Flexibilidade máxima (qualquer corte de dados)
 - Mas lento pra dashboards
 - Custo de CPU alto
-- Nao escala com volume
+- Não escala com volume
 
 **Cache de queries**
-- Ajuda em repeticao exata
-- Mas qualquer parametro diferente invalida
+- Ajuda em repetição exata
+- Mas qualquer parâmetro diferente invalida
 - TTL curto pra dados real-time
 
-**Pre-agregacao em janelas**
-- Dashboard instantaneo
-- Custo de storage marginal (agregado e pequeno)
-- Trade-off em flexibilidade (so cortes pre-definidos)
+**Pré-agregação em janelas**
+- Dashboard instantâneo
+- Custo de storage marginal (agregado é pequeno)
+- Trade-off em flexibilidade (só cortes pré-definidos)
 
 **Cubos OLAP (Druid style)**
-- Flexibilidade maxima com performance
-- Mas complexidade de operacao alta
+- Flexibilidade máxima com performance
+- Mas complexidade de operação alta
 - Overkill pro caso de uso
 
-Trade-off aceito: queries ad-hoc sobre dados raw continuam lentas. Aceitavel porque 95% do uso e via dashboard com dimensoes conhecidas.
+Trade-off aceito: queries ad-hoc sobre dados raw continuam lentas. Aceitável porque 95% do uso é via dashboard com dimensões conhecidas.
 
-## Consequencias
+## Consequências
 
 - Dashboard carrega em < 500ms
 - Materialized views ocupam ~5% do storage dos eventos raw
-- Novas dimensoes requerem nova view (planejamento)
-- Queries exploratórias vao na tabela raw (usuario sabe que e lento)
+- Novas dimensões requerem nova view (planejamento)
+- Queries exploratórias vão na tabela raw (usuário sabe que é lento)

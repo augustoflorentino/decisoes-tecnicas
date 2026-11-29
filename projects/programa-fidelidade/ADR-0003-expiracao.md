@@ -1,20 +1,20 @@
-# ADR-0003: Expiracao de pontos com janela de graca
+# ADR-0003: Expiração de pontos com janela de graça
 
 - **Status:** Aceita
-- **Tags:** expiracao, pontos, ux
+- **Tags:** expiração, pontos, ux
 
 ## Contexto
 
-Pontos precisam expirar (contabilidade, incentivo a uso). Regra comum: pontos expiram 12 meses apos acumulo.
+Pontos precisam expirar (contabilidade, incentivo a uso). Regra comum: pontos expiram 12 meses após acúmulo.
 
 Problemas:
 - Cliente com 10k pontos perde tudo de uma vez
-- Suporte recebe reclamacao "nao sabia que ia expirar"
-- Cliente some por 13 meses, volta, pontos ja foram
+- Suporte recebe reclamação "não sabia que ia expirar"
+- Cliente some por 13 meses, volta, pontos já foram
 
-## Decisao
+## Decisão
 
-Expiracao por lote com janela de graca e notificacoes.
+Expiração por lote com janela de graça e notificações.
 
 ```sql
 point_batches (
@@ -23,44 +23,44 @@ point_batches (
   points BIGINT,
   earned_at TIMESTAMPTZ,
   expires_at TIMESTAMPTZ,
-  grace_until TIMESTAMPTZ,  -- 30 dias apos expires_at
+  grace_until TIMESTAMPTZ,  -- 30 dias após expires_at
   status TEXT  -- 'active', 'expiring', 'expired', 'used'
 )
 ```
 
 Regras:
-- Pontos expiram 12 meses apos acumulo
-- Janela de graca: 30 dias apos expiracao
-- Durante graca: pontos nao podem ser acumulados mas podem ser resgatados
-- Apos graca: expiracao definitiva
+- Pontos expiram 12 meses após acúmulo
+- Janela de graça: 30 dias após expiração
+- Durante graça: pontos não podem ser acumulados mas podem ser resgatados
+- Após graça: expiração definitiva
 
-Notificacoes:
-- 30 dias antes: "X pontos vao expirar"
-- 7 dias antes: "ultima chance"
-- No dia: "pontos em periodo de graca"
+Notificações:
+- 30 dias antes: "X pontos vão expirar"
+- 7 dias antes: "última chance"
+- No dia: "pontos em período de graça"
 
 Consumo usa FIFO (pontos mais antigos primeiro).
 
 ## Justificativa
 
-**Expiracao unica (todos os pontos juntos)**
+**Expiração única (todos os pontos juntos)**
 - Simples
 - Mas perda grande de uma vez
 - UX ruim
 
-**Sem expiracao**
+**Sem expiração**
 - Cliente feliz
-- Mas passivo contabil cresce indefinidamente
+- Mas passivo contábil cresce indefinidamente
 - Sem incentivo a uso
 
-**Expiracao por lote com graca**
+**Expiração por lote com graça**
 - Perdas pequenas e graduais
 - Tempo pra reagir
 - Ainda incentiva uso
 
-## Consequencias
+## Consequências
 
 - Cliente recebe avisos antecipados
-- Perda maxima = pontos de um mes (nao todos)
-- Periodo de graca reduz reclamacoes
-- Relatorio de pontos a expirar pra marketing (campanha de resgate)
+- Perda máxima = pontos de um mês (não todos)
+- Período de graça reduz reclamações
+- Relatório de pontos a expirar pra marketing (campanha de resgate)

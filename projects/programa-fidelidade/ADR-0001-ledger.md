@@ -6,15 +6,15 @@
 
 ## Contexto
 
-Pontos sao acumulados, resgatados, expiram, podem ser estornados. Precisa de:
+Pontos são acumulados, resgatados, expiram, podem ser estornados. Precisa de:
 - Saldo atual correto
-- Historico de movimentacoes
+- Histórico de movimentações
 - Auditoria (de onde veio cada ponto)
-- Consistencia (nao criar pontos do nada)
+- Consistência (não criar pontos do nada)
 
-Modelo simples (saldo como campo) nao garante consistencia.
+Modelo simples (saldo como campo) não garante consistência.
 
-## Decisao
+## Decisão
 
 Ledger com partidas dobradas (double-entry bookkeeping).
 
@@ -39,12 +39,12 @@ point_transactions (
 ```
 
 Regras:
-- Toda transacao: debita uma conta, credita outra
-- Soma de todos debitos = soma de todos creditos (invariante)
-- Saldo = creditos - debitos da conta
-- Campo balance e cache (recalculavel)
+- Toda transação: debita uma conta, credita outra
+- Soma de todos débitos = soma de todos créditos (invariante)
+- Saldo = créditos - débitos da conta
+- Campo balance é cache (recalculável)
 
-Exemplo de acumulo:
+Exemplo de acúmulo:
 ```
 Debit: campaign:blackfriday (origem dos pontos)
 Credit: customer:123 (recebe pontos)
@@ -55,23 +55,23 @@ Amount: 1000
 
 **Campo saldo simples**
 - UPDATE balance = balance + X
-- Mas se transacao falhar no meio, saldo fica errado
-- Sem historico de origem
+- Mas se transação falhar no meio, saldo fica errado
+- Sem histórico de origem
 
 **Log de eventos (event sourcing)**
-- Historico completo
+- Histórico completo
 - Mas saldo precisa ser calculado sempre
-- Sem garantia de balanco
+- Sem garantia de balanço
 
 **Double-entry ledger**
-- Consistencia por design (debito = credito)
-- Historico completo
+- Consistência por design (débito = crédito)
+- Histórico completo
 - Auditoria trivial
-- Padrao de mercado financeiro
+- Padrão de mercado financeiro
 
-## Consequencias
+## Consequências
 
-- Impossivel criar pontos sem origem
-- Estorno e transacao inversa (nao delete)
-- Relatorio de movimentacao trivial
-- Reconciliacao: soma de saldos = 0
+- Impossível criar pontos sem origem
+- Estorno é transação inversa (não delete)
+- Relatório de movimentação trivial
+- Reconciliação: soma de saldos = 0

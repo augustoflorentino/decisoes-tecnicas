@@ -1,20 +1,20 @@
-# ADR-0003: Resolucao de conflitos com last-write-wins qualificado
+# ADR-0003: Resolução de conflitos com last-write-wins qualificado
 
 - **Status:** Aceita
-- **Tags:** conflito, sync, consistencia
+- **Tags:** conflito, sync, consistência
 
 ## Contexto
 
 Mesmo registro editado nos dois sistemas entre syncs.
 
 Exemplo:
-- 10:00 - Produto no ERP: preco = 100
-- 10:00 - Produto no nosso: preco = 100
-- 10:05 - Usuario no ERP altera pra 110
-- 10:07 - Usuario no nosso altera pra 95
-- 10:10 - Sync roda. Qual preco vale?
+- 10:00 - Produto no ERP: preço = 100
+- 10:00 - Produto no nosso: preço = 100
+- 10:05 - Usuário no ERP altera pra 110
+- 10:07 - Usuário no nosso altera pra 95
+- 10:10 - Sync roda. Qual preço vale?
 
-## Decisao
+## Decisão
 
 Last-write-wins qualificado por campo, com log de conflito.
 
@@ -34,33 +34,33 @@ sync_conflicts (
 ```
 
 Regras por tipo de campo:
-- Preco: ERP e fonte de verdade (last-write do ERP ganha)
-- Estoque: ERP e fonte de verdade
-- Descricao marketing: nosso sistema e fonte de verdade
+- Preço: ERP é fonte de verdade (last-write do ERP ganha)
+- Estoque: ERP é fonte de verdade
+- Descrição marketing: nosso sistema é fonte de verdade
 - Status ativo: mais restritivo ganha (se qualquer um desativou, desativa)
 
-Conflito detectado: registra, aplica regra, notifica se necessario.
+Conflito detectado: registra, aplica regra, notifica se necessário.
 
 ## Justificativa
 
 **Last-write-wins simples (timestamp)**
-- Facil de implementar
+- Fácil de implementar
 - Mas campo errado pode ganhar
 - Clock skew entre sistemas
 
-**Manual sempre (bloqueia ate resolver)**
-- Consistencia garantida
+**Manual sempre (bloqueia até resolver)**
+- Consistência garantida
 - Mas operador vira gargalo
 - UX ruim
 
 **Fonte de verdade por campo**
-- Regra de negocio define quem manda
-- Automatico na maioria dos casos
-- Manual so quando ambiguo
+- Regra de negócio define quem manda
+- Automático na maioria dos casos
+- Manual só quando ambíguo
 
-## Consequencias
+## Consequências
 
-- Conflitos de preco: ERP sempre ganha (fiscalidade)
-- Conflitos de descricao: nosso sistema ganha (marketing)
+- Conflitos de preço: ERP sempre ganha (fiscalidade)
+- Conflitos de descrição: nosso sistema ganha (marketing)
 - Log de conflitos pra auditoria
 - Dashboard mostra conflitos do dia

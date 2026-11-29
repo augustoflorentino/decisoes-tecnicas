@@ -1,62 +1,62 @@
-# ADR-0004: Conciliacao assincrona com tolerancia a divergencia
+# ADR-0004: Conciliação assíncrona com tolerância a divergência
 
 - **Status:** Aceita
-- **Tags:** pagamentos, conciliacao, financeiro
+- **Tags:** pagamentos, conciliação, financeiro
 
 ## Contexto
 
-Adquirentes enviam arquivo de liquidacao diario (quais transacoes foram pagas, taxas cobradas). Precisamos bater com nossos registros.
+Adquirentes enviam arquivo de liquidação diário (quais transações foram pagas, taxas cobradas). Precisamos bater com nossos registros.
 
 Problemas reais:
 - Arquivo chega com atraso (as vezes 3 dias)
 - Formato diferente por adquirente
-- Valores com centavos de diferenca (arredondamento)
-- Transacoes no arquivo que nao temos (processadas por outro canal)
-- Transacoes nossas que nao estao no arquivo (ainda)
+- Valores com centavos de diferença (arredondamento)
+- Transações no arquivo que não temos (processadas por outro canal)
+- Transações nossas que não estão no arquivo (ainda)
 
-## Decisao
+## Decisão
 
-Conciliacao assincrona com janela de tolerancia e estados intermediarios.
+Conciliação assíncrona com janela de tolerância e estados intermediários.
 
-Estados de conciliacao:
+Estados de conciliação:
 ```
 PENDING   -> aguardando arquivo do adquirente
 MATCHED   -> bateu valor e status
-DIVERGENT -> diferenca dentro da tolerancia, aceito
-DISPUTED  -> diferenca fora da tolerancia, requer analise
+DIVERGENT -> diferença dentro da tolerância, aceito
+DISPUTED  -> diferença fora da tolerância, requer análise
 MANUAL    -> resolvido manualmente
 ```
 
-Regras de tolerancia:
-- Diferenca de ate R$ 0,05: aceita automaticamente (DIVERGENT)
-- Diferenca de ate 0,1%: aceita automaticamente
-- Acima: marca DISPUTED pra analise
+Regras de tolerância:
+- Diferença de até R$ 0,05: aceita automaticamente (DIVERGENT)
+- Diferença de até 0,1%: aceita automaticamente
+- Acima: marca DISPUTED pra análise
 
-Janela de espera: 5 dias uteis. Se transacao nao aparecer no arquivo apos 5 dias, alerta.
+Janela de espera: 5 dias úteis. Se transação não aparecer no arquivo após 5 dias, alerta.
 
 ## Justificativa
 
-**Conciliacao sincrona (bate na hora)**
-- Arquivo chega em horario variavel
-- Processamento bloqueia outras operacoes
+**Conciliação síncrona (bate na hora)**
+- Arquivo chega em horário variável
+- Processamento bloqueia outras operações
 - Timeout se arquivo grande
 
 **Match exato ou falha**
-- Qualquer centavo de diferenca vira disputa
-- Volume de disputas inviabiliza analise manual
-- Maioria das diferencas e arredondamento
+- Qualquer centavo de diferença vira disputa
+- Volume de disputas inviabiliza análise manual
+- Maioria das diferenças é arredondamento
 
-**Tolerancia + janela temporal**
-- Aceita diferencas irrelevantes automaticamente
+**Tolerância + janela temporal**
+- Aceita diferenças irrelevantes automaticamente
 - Tempo pra adquirente enviar arquivo
-- Disputas reais sao poucas e recebem atencao
+- Disputas reais são poucas e recebem atenção
 
-Trade-off: aceitar divergencia pequena sem investigar. Risco de perder dinheiro em escala. Monitoramento de divergencias agregadas mitiga.
+Trade-off: aceitar divergência pequena sem investigar. Risco de perder dinheiro em escala. Monitoramento de divergências agregadas mitiga.
 
-## Consequencias
+## Consequências
 
-- 95% das transacoes conciliam automaticamente
+- 95% das transações conciliam automaticamente
 - Analistas focam em disputas reais (< 1%)
-- Dashboard de divergencias por adquirente (identifica padrao)
-- Relatorio de "dinheiro perdido em arredondamento" pra visibilidade
-- SLA de 5 dias pra identificar transacao perdida
+- Dashboard de divergências por adquirente (identifica padrão)
+- Relatório de "dinheiro perdido em arredondamento" pra visibilidade
+- SLA de 5 dias pra identificar transação perdida

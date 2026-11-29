@@ -1,19 +1,19 @@
-# ADR-0003: Event sourcing para transacoes financeiras
+# ADR-0003: Event sourcing para transações financeiras
 
 - **Status:** Aceita
 - **Tags:** pagamentos, auditoria, event-sourcing
 
 ## Contexto
 
-Transacao financeira passa por varios estados: criada, autorizada, capturada, estornada, cancelada. Regulatorio exige audit trail completo. Disputas de chargeback precisam de historico detalhado.
+Transação financeira passa por vários estados: criada, autorizada, capturada, estornada, cancelada. Regulatório exige audit trail completo. Disputas de chargeback precisam de histórico detalhado.
 
-UPDATE em tabela perde historico. Trigger de auditoria e gambiarra. Precisa de solucao first-class.
+UPDATE em tabela perde histórico. Trigger de auditoria é gambiarra. Precisa de solução first-class.
 
-## Decisao
+## Decisão
 
-Event sourcing para o dominio de transacoes.
+Event sourcing para o domínio de transações.
 
-Estado atual e derivado da sequencia de eventos. Eventos sao imutaveis.
+Estado atual é derivado da sequência de eventos. Eventos são imutáveis.
 
 ```
 Evento 1: TransactionCreated {id, amount, merchant, card_hash, timestamp}
@@ -21,7 +21,7 @@ Evento 2: TransactionAuthorized {id, acquirer, auth_code, timestamp}
 Evento 3: TransactionCaptured {id, captured_amount, timestamp}
 ```
 
-Tabela de eventos append-only. Projecao materializada pra queries.
+Tabela de eventos append-only. Projeção materializada pra queries.
 
 ```sql
 -- eventos (append-only)
@@ -29,7 +29,7 @@ transaction_events (
   event_id, transaction_id, event_type, payload, timestamp
 )
 
--- projecao (reconstruivel)
+-- projeção (reconstruível)
 transactions (
   id, status, amount, merchant_id, ...
 )
@@ -38,27 +38,27 @@ transactions (
 ## Justificativa
 
 **CRUD tradicional + tabela de auditoria**
-- Auditoria e cidada de segunda classe
-- Facil esquecer de logar algo
-- Reconstruir estado em ponto no tempo e dificil
+- Auditoria é cidadã de segunda classe
+- Fácil esquecer de logar algo
+- Reconstruir estado em ponto no tempo é difícil
 
-**Soft delete + campos de historico**
-- Nao escala pra multiplas transicoes
+**Soft delete + campos de histórico**
+- Não escala pra múltiplas transições
 - Campos nullable proliferam
-- Logica de "qual era o estado em X" fica complexa
+- Lógica de "qual era o estado em X" fica complexa
 
 **Event sourcing**
-- Eventos sao a fonte de verdade
-- Auditoria e automatica (eventos sao o log)
-- Replay pra debug ou reconstrucao
-- Projecoes podem ser recriadas se precisar de estrutura diferente
+- Eventos são a fonte de verdade
+- Auditoria é automática (eventos são o log)
+- Replay pra debug ou reconstrução
+- Projeções podem ser recriadas se precisar de estrutura diferente
 
-Trade-off: complexidade de implementacao. Queries simples ficam mais verbosas. Aceitavel porque auditoria perfeita e requisito regulatorio.
+Trade-off: complexidade de implementação. Queries simples ficam mais verbosas. Aceitável porque auditoria perfeita é requisito regulatório.
 
-## Consequencias
+## Consequências
 
-- Auditoria completa sem esforco adicional
+- Auditoria completa sem esforço adicional
 - Disputas de chargeback resolvidas em minutos (timeline completa)
-- Possivel criar projecoes novas retroativamente
-- Replay de eventos pra debug de bugs em producao
+- Possível criar projeções novas retroativamente
+- Replay de eventos pra debug de bugs em produção
 - Elasticsearch indexa eventos pra busca full-text

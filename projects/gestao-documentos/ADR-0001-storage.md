@@ -1,4 +1,4 @@
-# ADR-0001: Storage em MinIO com referencia no banco
+# ADR-0001: Storage em MinIO com referência no banco
 
 - **Status:** Aceita
 - **Tags:** storage, arquivos, infraestrutura
@@ -9,9 +9,9 @@ Sistema armazena documentos: contratos, notas fiscais, comprovantes. Arquivos de
 
 Onde guardar os arquivos?
 
-## Decisao
+## Decisão
 
-MinIO (S3-compatible) para arquivos. PostgreSQL para metadata e referencia.
+MinIO (S3-compatible) para arquivos. PostgreSQL para metadata e referência.
 
 ```sql
 documents (
@@ -26,7 +26,7 @@ documents (
 )
 ```
 
-Organizacao no storage:
+Organização no storage:
 ```
 documents/
   {year}/
@@ -34,7 +34,7 @@ documents/
       {uuid}.{ext}
 ```
 
-Acesso via presigned URLs com expiracao curta (15 min).
+Acesso via presigned URLs com expiração curta (15 min).
 
 ## Justificativa
 
@@ -44,24 +44,24 @@ Acesso via presigned URLs com expiracao curta (15 min).
 - Performance de leitura ruim pra arquivos grandes
 
 **Filesystem local**
-- Rapido, simples
-- Mas nao escala horizontal
+- Rápido, simples
+- Mas não escala horizontal
 - Backup complicado
-- Sem redundancia
+- Sem redundância
 
 **S3 (AWS)**
 - Escala infinita, durabilidade alta
 - Mas custo de egress, vendor lock-in
-- Latencia pra operacoes frequentes
+- Latência pra operações frequentes
 
 **MinIO (self-hosted S3)**
-- API S3 compativel
+- API S3 compatível
 - Controle total, sem custo de egress
 - Pode migrar pra S3 real depois
 
-## Consequencias
+## Consequências
 
-- Arquivos nao passam pelo backend (presigned URL direto pro MinIO)
+- Arquivos não passam pelo backend (presigned URL direto pro MinIO)
 - Backup de arquivos separado do banco
 - Checksum garante integridade
-- Migracao pra S3 e trocar endpoint
+- Migração pra S3 é trocar endpoint

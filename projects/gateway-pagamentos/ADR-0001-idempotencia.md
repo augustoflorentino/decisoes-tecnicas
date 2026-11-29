@@ -1,21 +1,21 @@
-# ADR-0001: Idempotencia com chave composta e janela temporal
+# ADR-0001: Idempotência com chave composta e janela temporal
 
 - **Status:** Aceita
-- **Tags:** pagamentos, idempotencia, consistencia
+- **Tags:** pagamentos, idempotência, consistência
 
 ## Contexto
 
-Cliente envia requisicao de pagamento, timeout na resposta, reenvia. Se nao tratado:
+Cliente envia requisição de pagamento, timeout na resposta, reenvia. Se não tratado:
 - Cobra duas vezes
 - Cliente reclama
 - Chargeback
-- Prejuizo
+- Prejuízo
 
-Idempotencia e obrigatorio. Mas como implementar sem criar problemas novos?
+Idempotência é obrigatório. Mas como implementar sem criar problemas novos?
 
-## Decisao
+## Decisão
 
-Chave de idempotencia composta: `merchant_id + idempotency_key + operacao`
+Chave de idempotência composta: `merchant_id + idempotency_key + operacao`
 
 Armazenamento em Redis com TTL de 24 horas.
 
@@ -31,30 +31,30 @@ Fluxo:
 3. GET no Redis
 4. Se existe e status=completed, retorna response salva
 5. Se existe e status=processing, retorna 409 Conflict
-6. Se nao existe, SET com status=processing, processa, atualiza pra completed
+6. Se não existe, SET com status=processing, processa, atualiza pra completed
 
 ## Justificativa
 
-**Idempotency-Key simples (so o header)**
+**Idempotency-Key simples (só o header)**
 - Cliente pode reusar key entre merchants diferentes
-- Colisao de chaves
-- Falha de seguranca (um merchant ve resposta de outro)
+- Colisão de chaves
+- Falha de segurança (um merchant vê resposta de outro)
 
 **Hash do payload como chave**
-- Qualquer mudanca no payload gera chave nova
-- Retry com payload identico funciona
-- Mas cliente que muda um campo irrelevante (metadata) perde idempotencia
+- Qualquer mudança no payload gera chave nova
+- Retry com payload idêntico funciona
+- Mas cliente que muda um campo irrelevante (metadata) perde idempotência
 
 **Chave composta com escopo**
 - Isolamento por merchant
 - Cliente controla a chave
-- Operacao na chave evita reusar key de authorize pra capture
+- Operação na chave evita reusar key de authorize pra capture
 
-Trade-off: Redis como dependencia critica. Se Redis cair, sistema recusa requests ate voltar (fail closed).
+Trade-off: Redis como dependência crítica. Se Redis cair, sistema recusa requests até voltar (fail closed).
 
-## Consequencias
+## Consequências
 
-- Zero cobrancas duplicadas desde implementacao
+- Zero cobranças duplicadas desde implementação
 - Merchants podem implementar retry agressivo sem medo
-- Monitoramento de hit rate de idempotencia (detecta clientes com problema)
-- TTL de 24h cobre retry humano (usuario tenta de novo no dia seguinte)
+- Monitoramento de hit rate de idempotência (detecta clientes com problema)
+- TTL de 24h cobre retry humano (usuário tenta de novo no dia seguinte)

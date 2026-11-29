@@ -1,21 +1,21 @@
-# ADR-0003: Rate limiting por instancia com sliding window
+# ADR-0003: Rate limiting por instância com sliding window
 
 - **Status:** Aceita
 - **Tags:** whatsapp, rate-limit, redis
 
 ## Contexto
 
-WhatsApp bane numeros que enviam muitas mensagens em curto periodo. Nao existe documentacao oficial de limites, mas empiricamente:
+WhatsApp bane números que enviam muitas mensagens em curto período. Não existe documentação oficial de limites, mas empiricamente:
 
-- ~60 msgs/minuto por numero e seguro
-- Acima disso, risco de ban temporario
+- ~60 msgs/minuto por número é seguro
+- Acima disso, risco de ban temporário
 - Muito acima, ban permanente
 
-Sistema vai ter multiplas instancias (numeros) de clientes diferentes. Cada um com seu limite.
+Sistema vai ter múltiplas instâncias (números) de clientes diferentes. Cada um com seu limite.
 
-## Decisao
+## Decisão
 
-Rate limiting com sliding window log no Redis, por instancia.
+Rate limiting com sliding window log no Redis, por instância.
 
 ```
 Chave: ratelimit:{instance_id}
@@ -27,13 +27,13 @@ Antes de enviar:
 1. Remove entradas mais velhas que 60s
 2. Conta entradas restantes
 3. Se < 60, envia e adiciona timestamp
-4. Se >= 60, calcula quando proximo slot abre e agenda
+4. Se >= 60, calcula quando próximo slot abre e agenda
 
 ## Justificativa
 
 **Fixed window (contador por minuto)**
 - Problema de borda: 60 msgs no segundo 59, mais 60 no segundo 61 = 120 em 2 segundos
-- WhatsApp ve burst, bane
+- WhatsApp vê burst, bane
 
 **Token bucket**
 - Mais complexo de implementar
@@ -42,14 +42,14 @@ Antes de enviar:
 **Sliding window log**
 - Janela real de 60 segundos
 - Sem problema de borda
-- Redis sorted set e eficiente pra isso
-- Facil de debugar (ve exatamente quando cada msg foi)
+- Redis sorted set é eficiente pra isso
+- Fácil de debugar (vê exatamente quando cada msg foi)
 
-Trade-off: usa mais memoria que contador simples. Aceitavel pro volume (~1KB por instancia ativa).
+Trade-off: usa mais memória que contador simples. Aceitável pro volume (~1KB por instância ativa).
 
-## Consequencias
+## Consequências
 
-- Zero bans por rate limit desde implementacao
-- Mensagens de campanha distribuidas naturalmente ao longo do tempo
-- Metricas de "fila de espera" por instancia disponiveis
-- Sender service e unico ponto de saida - rate limit centralizado
+- Zero bans por rate limit desde implementação
+- Mensagens de campanha distribuídas naturalmente ao longo do tempo
+- Métricas de "fila de espera" por instância disponíveis
+- Sender service é único ponto de saída - rate limit centralizado

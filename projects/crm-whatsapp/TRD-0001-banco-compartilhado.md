@@ -1,19 +1,19 @@
-# TRD-0001: Microservicos com banco compartilhado
+# TRD-0001: Microsserviços com banco compartilhado
 
-- **Status:** Concluida
-- **ADR resultante:** [ADR-0001 - Separacao de bancos por criticidade](ADR-0001-separacao-bancos.md)
+- **Status:** Concluída
+- **ADR resultante:** [ADR-0001 - Separação de bancos por criticidade](ADR-0001-separacao-bancos.md)
 
 ## Contexto
 
-Arquitetura de microservicos, mas qual estrategia de banco?
+Arquitetura de microsserviços, mas qual estratégia de banco?
 
-Restricoes:
-- 6 servicos (Core, Chatbot, Disparador, CRM, Webhook, Sender)
-- Alguns servicos precisam de dados de outros (CRM precisa de contatos do Core)
+Restrições:
+- 6 serviços (Core, Chatbot, Disparador, CRM, Webhook, Sender)
+- Alguns serviços precisam de dados de outros (CRM precisa de contatos do Core)
 
-## Opcoes
+## Opções
 
-### A: Banco por servico (isolamento total)
+### A: Banco por serviço (isolamento total)
 
 ```
 Core     -> postgres_core
@@ -22,51 +22,51 @@ CRM      -> postgres_crm
 ...
 ```
 
-- **Pros:** Isolamento completo, escala independente, schema proprio
-- **Contras:** Joins via API (lento), transacoes distribuidas, 6 instancias pra manter
+- **Pros:** Isolamento completo, escala independente, schema próprio
+- **Contras:** Joins via API (lento), transações distribuídas, 6 instâncias pra manter
 
-### B: Banco unico compartilhado
+### B: Banco único compartilhado
 
 ```
 Todos -> postgres_principal
 ```
 
-- **Pros:** Joins nativos, transacao ACID, uma instancia
-- **Contras:** Schema vira bagunca, servicos acoplados no banco, migracao coordenada
+- **Pros:** Joins nativos, transação ACID, uma instância
+- **Contras:** Schema vira bagunça, serviços acoplados no banco, migração coordenada
 
-### C: Banco compartilhado por dominio
+### C: Banco compartilhado por domínio
 
 ```
-Core + CRM + Disparador -> postgres_principal (dados de negocio)
+Core + CRM + Disparador -> postgres_principal (dados de negócio)
 Chatbot + Webhook + Sender -> postgres_mensagens (dados de conversa)
 ```
 
-- **Pros:** Agrupa por caracteristica (criticidade, volume), menos instancias
-- **Contras:** Ainda tem acoplamento dentro do grupo, migracao coordenada por grupo
+- **Pros:** Agrupa por característica (criticidade, volume), menos instâncias
+- **Contras:** Ainda tem acoplamento dentro do grupo, migração coordenada por grupo
 
-## Analise
+## Análise
 
-| Criterio | A (por servico) | B (unico) | C (por dominio) |
+| Critério | A (por serviço) | B (único) | C (por domínio) |
 |----------|-----------------|-----------|-----------------|
-| Complexidade de infra | Alta | Baixa | Media |
-| Transacoes | Sagas | ACID | ACID por grupo |
-| Performance de join | Ruim | Otima | Boa |
+| Complexidade de infra | Alta | Baixa | Média |
+| Transações | Sagas | ACID | ACID por grupo |
+| Performance de join | Ruim | Ótima | Boa |
 | Isolamento de falha | Total | Nenhum | Parcial |
-| Custo | Alto | Baixo | Medio |
+| Custo | Alto | Baixo | Médio |
 
-Operar 6 bancos e overhead desnecessario. Banco unico acopla demais. Opcao C equilibra.
+Operar 6 bancos é overhead desnecessário. Banco único acopla demais. Opção C equilibra.
 
-## Decisao
+## Decisão
 
-**Opcao C: Banco compartilhado por dominio**
+**Opção C: Banco compartilhado por domínio**
 
 Dois bancos:
-1. Principal: dados criticos de negocio
-2. Mensagens: alto volume, recuperavel
+1. Principal: dados críticos de negócio
+2. Mensagens: alto volume, recuperável
 
-Servicos do mesmo grupo podem fazer join direto. Entre grupos, via API.
+Serviços do mesmo grupo podem fazer join direto. Entre grupos, via API.
 
 ## Riscos
 
-- Schema do grupo ficar bagunçado - mitigacao: prefixo de tabela por servico, review de migration
-- Servico lento afetar outros do grupo - mitigacao: connection pool separado, timeout agressivo
+- Schema do grupo ficar bagunçado - mitigação: prefixo de tabela por serviço, review de migration
+- Serviço lento afetar outros do grupo - mitigação: connection pool separado, timeout agressivo

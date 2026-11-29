@@ -1,11 +1,11 @@
-# TRD-0001: Providers proprios vs servico unificado
+# TRD-0001: Providers próprios vs serviço unificado
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao de criar o servico)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão de criar o serviço)
 
 ## Contexto
 
-Temos 4 produtos internos. Cada um integra com providers de notificacao diretamente:
+Temos 4 produtos internos. Cada um integra com providers de notificação diretamente:
 - Produto A: SendGrid + Firebase
 - Produto B: Mailgun + OneSignal
 - Produto C: SendGrid + Twilio
@@ -13,45 +13,45 @@ Temos 4 produtos internos. Cada um integra com providers de notificacao diretame
 
 Problemas:
 - Credenciais espalhadas
-- Logica de retry duplicada
+- Lógica de retry duplicada
 - Sem visibilidade consolidada
 - Produto D vai reinventar a roda
 
-## Opcoes
+## Opções
 
 ### A: Manter cada produto com seus providers
 
-- **Pros:** Autonomia, sem dependencia de servico central
-- **Contras:** Duplicacao, inconsistencia, custo de manutencao
+- **Pros:** Autonomia, sem dependência de serviço central
+- **Contras:** Duplicação, inconsistência, custo de manutenção
 
 ### B: Biblioteca compartilhada
 
-- **Pros:** Reutiliza codigo, cada produto ainda e independente
+- **Pros:** Reutiliza código, cada produto ainda é independente
 - **Contras:** Versionamento de lib, deploy pra atualizar, ainda precisa de credenciais em cada lugar
 
-### C: Servico centralizado de notificacoes
+### C: Serviço centralizado de notificações
 
-- **Pros:** Um lugar pra credenciais, metricas consolidadas, evolui uma vez
-- **Contras:** Ponto unico de falha, dependencia entre times, latencia adicional
+- **Pros:** Um lugar pra credenciais, métricas consolidadas, evolui uma vez
+- **Contras:** Ponto único de falha, dependência entre times, latência adicional
 
-## Analise
+## Análise
 
 Custo atual:
-- 3 integracoes com SendGrid diferentes (codigo similar)
-- 2 implementacoes de retry com bugs diferentes
-- Nenhuma visibilidade de "quantas notificacoes enviamos no total"
+- 3 integrações com SendGrid diferentes (código similar)
+- 2 implementações de retry com bugs diferentes
+- Nenhuma visibilidade de "quantas notificações enviamos no total"
 - Produto D vai levar 2 sprints pra integrar do zero
 
-Servico centralizado:
+Serviço centralizado:
 - Produto D integra em 2 dias (uma API)
-- Metricas de todos os produtos em um dashboard
+- Métricas de todos os produtos em um dashboard
 - Troca de provider (ex: SendGrid -> Resend) em um lugar
 
-Risco de ponto unico de falha e real. Mitigacao: circuit breaker nos produtos, fallback pra envio direto em emergencia.
+Risco de ponto único de falha é real. Mitigação: circuit breaker nos produtos, fallback pra envio direto em emergência.
 
-## Decisao
+## Decisão
 
-**Servico centralizado de notificacoes** (este projeto).
+**Serviço centralizado de notificações** (este projeto).
 
 API simples:
 ```
@@ -64,9 +64,9 @@ POST /notifications
 }
 ```
 
-Produtos migram gradualmente. Providers antigos desligados apos migracao.
+Produtos migram gradualmente. Providers antigos desligados após migração.
 
 ## Riscos
 
-- Servico fora = ninguem envia - mitigacao: SLA alto, fallback local
-- Gargalo de desenvolvimento - mitigacao: API estavel, mudancas internas nao afetam clientes
+- Serviço fora = ninguém envia - mitigação: SLA alto, fallback local
+- Gargalo de desenvolvimento - mitigação: API estável, mudanças internas não afetam clientes

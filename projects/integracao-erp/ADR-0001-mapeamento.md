@@ -1,7 +1,7 @@
-# ADR-0001: Mapeamento de campos com transformacao bidirecional
+# ADR-0001: Mapeamento de campos com transformação bidirecional
 
 - **Status:** Aceita
-- **Tags:** integracao, mapeamento, transformacao
+- **Tags:** integração, mapeamento, transformação
 
 ## Contexto
 
@@ -20,10 +20,10 @@ Nosso sistema:          ERP (SAP):
 
 Problemas:
 - Nomes de campos diferentes
-- Formatos diferentes (preco em centavos vs reais)
-- Semantica diferente (active vs deletion flag invertido)
+- Formatos diferentes (preço em centavos vs reais)
+- Semântica diferente (active vs deletion flag invertido)
 
-## Decisao
+## Decisão
 
 Mapeamento declarativo com transformadores bidirecionais.
 
@@ -58,28 +58,28 @@ const productMapping = {
 }
 ```
 
-Engine aplica mapeamento nas duas direcoes.
+Engine aplica mapeamento nas duas direções.
 
 ## Justificativa
 
-**Codigo de transformacao manual por entidade**
-- Flexivel
-- Mas duplicacao, dificil manter
-- Mudanca de mapeamento requer deploy
+**Código de transformação manual por entidade**
+- Flexível
+- Mas duplicação, difícil manter
+- Mudança de mapeamento requer deploy
 
-**Mapeamento em banco (configuracao)**
-- Sem deploy pra mudancas
-- Mas transformacoes complexas nao cabem em config
-- Debugging dificil
+**Mapeamento em banco (configuração)**
+- Sem deploy pra mudanças
+- Mas transformações complexas não cabem em config
+- Debugging difícil
 
-**Mapeamento declarativo em codigo**
-- Transformacoes tipadas, testáveis
-- Mapeamento e documentacao
+**Mapeamento declarativo em código**
+- Transformações tipadas, testáveis
+- Mapeamento é documentação
 - Reutiliza transformadores comuns
 
-## Consequencias
+## Consequências
 
 - Novo ERP: cria mapeamento, reutiliza engine
-- Mudanca de formato: altera transformador, testa
-- Debug: log mostra valor antes/depois da transformacao
-- Validacao: schema do ERP valida output
+- Mudança de formato: altera transformador, testa
+- Debug: log mostra valor antes/depois da transformação
+- Validação: schema do ERP valida output

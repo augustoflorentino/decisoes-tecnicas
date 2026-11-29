@@ -1,4 +1,4 @@
-# ADR-0003: Schema flexivel com colunas dinamicas
+# ADR-0003: Schema flexível com colunas dinâmicas
 
 - **Status:** Aceita
 - **Tags:** schema, flexibilidade, eventos
@@ -12,11 +12,11 @@ Clientes enviam eventos com propriedades customizadas:
 {"event": "signup", "properties": {"source": "google", "campaign": "black-friday"}}
 ```
 
-Nao da pra prever quais propriedades cada cliente vai usar. Schema rigido quebra.
+Não dá pra prever quais propriedades cada cliente vai usar. Schema rígido quebra.
 
-## Decisao
+## Decisão
 
-Colunas fixas para campos comuns + coluna JSON para propriedades dinamicas.
+Colunas fixas para campos comuns + coluna JSON para propriedades dinâmicas.
 
 ```sql
 CREATE TABLE events (
@@ -25,7 +25,7 @@ CREATE TABLE events (
     timestamp DateTime64(3),
     user_id String,
     session_id String,
-    -- propriedades dinamicas
+    -- propriedades dinâmicas
     properties String,  -- JSON
     -- colunas extraidas para queries frequentes
     property_source LowCardinality(String) MATERIALIZED JSONExtractString(properties, 'source'),
@@ -33,38 +33,38 @@ CREATE TABLE events (
 )
 ```
 
-Colunas materializadas sao criadas sob demanda quando cliente usa muito uma propriedade.
+Colunas materializadas são criadas sob demanda quando cliente usa muito uma propriedade.
 
 ## Justificativa
 
-**Schema rigido (todas as colunas pre-definidas)**
-- Performance otima
-- Mas nao suporta propriedades custom
+**Schema rígido (todas as colunas pré-definidas)**
+- Performance ótima
+- Mas não suporta propriedades custom
 - Cada cliente novo requer migration
 
 **Tudo em JSON (schemaless)**
 - Flexibilidade total
-- Mas queries em JSON sao lentas
+- Mas queries em JSON são lentas
 - Sem type safety
-- Compressao ruim
+- Compressão ruim
 
-**Colunas dinamicas do ClickHouse (Map type)**
+**Colunas dinâmicas do ClickHouse (Map type)**
 - Flexibilidade boa
-- Mas Map nao suporta todos os tipos
+- Mas Map não suporta todos os tipos
 - Performance inferior a colunas nativas
 
-**Hibrido: fixo + JSON + materializacao**
-- Campos comuns sao rapidos
+**Híbrido: fixo + JSON + materialização**
+- Campos comuns são rápidos
 - Propriedades custom funcionam (mais lentas)
-- Promocao pra coluna nativa quando justifica
+- Promoção pra coluna nativa quando justifica
 - Melhor dos mundos
 
-Trade-off: gestao de quais propriedades viram coluna. Processo manual baseado em metricas de uso.
+Trade-off: gestão de quais propriedades viram coluna. Processo manual baseado em métricas de uso.
 
-## Consequencias
+## Consequências
 
-- Clientes enviam qualquer propriedade sem coordenacao
-- Queries em propriedades frequentes sao rapidas
+- Clientes enviam qualquer propriedade sem coordenação
+- Queries em propriedades frequentes são rápidas
 - Queries em propriedades raras funcionam (JSONExtract)
-- Script semanal identifica candidatos a promocao
-- Colunas materializadas sao populadas retroativamente
+- Script semanal identifica candidatos a promoção
+- Colunas materializadas são populadas retroativamente

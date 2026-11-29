@@ -1,23 +1,23 @@
-# ADR-0002: Timezone por estabelecimento com normalizacao UTC
+# ADR-0002: Timezone por estabelecimento com normalização UTC
 
 - **Status:** Aceita
-- **Tags:** timezone, data, internacionalizacao
+- **Tags:** timezone, data, internacionalização
 
 ## Contexto
 
 Sistema atende estabelecimentos em diferentes fusos:
-- Clinica em Sao Paulo (UTC-3)
-- Clinica em Manaus (UTC-4)
+- Clínica em São Paulo (UTC-3)
+- Clínica em Manaus (UTC-4)
 - Cliente viajando pode agendar de outro fuso
 
 Problemas comuns:
 - Agendamento as 14h de SP mostrado como 13h pra cliente em Manaus
-- Horario de verao muda offset
-- Recorrencia semanal cruza mudanca de horario de verao
+- Horário de verão muda offset
+- Recorrência semanal cruza mudança de horário de verão
 
-## Decisao
+## Decisão
 
-Armazenamento em UTC. Timezone do estabelecimento salvo separado. Conversao na exibicao.
+Armazenamento em UTC. Timezone do estabelecimento salvo separado. Conversão na exibição.
 
 ```sql
 appointments (
@@ -32,33 +32,33 @@ establishments (
 ```
 
 Regras:
-- API recebe horario local + timezone (ou assume do estabelecimento)
+- API recebe horário local + timezone (ou assume do estabelecimento)
 - Armazena convertido pra UTC
 - Retorna UTC + timezone do estabelecimento
-- Frontend converte pra exibicao
+- Frontend converte pra exibição
 
-Recorrencia usa timezone do estabelecimento pra "14h toda terca" significar 14h local, independente de horario de verao.
+Recorrência usa timezone do estabelecimento pra "14h toda terça" significar 14h local, independente de horário de verão.
 
 ## Justificativa
 
 **Armazenar em timezone local**
 - Intuitivo
-- Mas comparacao entre fusos e impossivel
-- Horario de verao quebra queries
+- Mas comparação entre fusos é impossível
+- Horário de verão quebra queries
 
 **Armazenar offset junto (14h, -03:00)**
 - Melhor que local puro
-- Mas offset muda com horario de verao
-- Historico fica confuso
+- Mas offset muda com horário de verão
+- Histórico fica confuso
 
 **UTC + timezone nomeado**
-- Comparacao trivial (tudo em UTC)
-- Biblioteca de timezone resolve horario de verao
-- "America/Sao_Paulo" sabe quando tem horario de verao
+- Comparação trivial (tudo em UTC)
+- Biblioteca de timezone resolve horário de verão
+- "America/Sao_Paulo" sabe quando tem horário de verão
 
-## Consequencias
+## Consequências
 
 - Queries de disponibilidade funcionam independente do fuso do cliente
-- Relatorios agregam corretamente entre estabelecimentos
-- Mudanca de horario de verao tratada automaticamente
+- Relatórios agregam corretamente entre estabelecimentos
+- Mudança de horário de verão tratada automaticamente
 - Frontend precisa de lib de timezone (date-fns-tz)

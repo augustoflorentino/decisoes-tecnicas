@@ -1,28 +1,28 @@
-# TRD-0001: Kafka vs ingestao direta no ClickHouse
+# TRD-0001: Kafka vs ingestão direta no ClickHouse
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na infra inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na infra inicial)
 
 ## Contexto
 
-API de ingestao recebe eventos dos clientes. Precisa persistir no ClickHouse.
+API de ingestão recebe eventos dos clientes. Precisa persistir no ClickHouse.
 
-Volume: 100M eventos/dia = ~1.2k eventos/segundo media, picos de 10k/s.
+Volume: 100M eventos/dia = ~1.2k eventos/segundo média, picos de 10k/s.
 
-Opcoes:
+Opções:
 1. INSERT direto no ClickHouse
 2. Buffer em Kafka, consumer faz batch insert
 
-## Opcoes
+## Opções
 
-### A: Ingestao direta
+### A: Ingestão direta
 
 ```
 SDK -> API -> ClickHouse (INSERT)
 ```
 
-- **Pros:** Simples, menos infra, latencia menor ate persistir
-- **Contras:** ClickHouse nao gosta de muitos INSERTs pequenos, picos podem derrubar
+- **Pros:** Simples, menos infra, latência menor até persistir
+- **Contras:** ClickHouse não gosta de muitos INSERTs pequenos, picos podem derrubar
 
 ### B: Buffer com Kafka
 
@@ -30,46 +30,46 @@ SDK -> API -> ClickHouse (INSERT)
 SDK -> API -> Kafka -> Consumer -> ClickHouse (batch INSERT)
 ```
 
-- **Pros:** Absorve picos, batch insert e eficiente, replay se consumer falhar
-- **Contras:** Mais infra, latencia ate aparecer no dashboard, complexidade
+- **Pros:** Absorve picos, batch insert é eficiente, replay se consumer falhar
+- **Contras:** Mais infra, latência até aparecer no dashboard, complexidade
 
-### C: Buffer em memoria na API
+### C: Buffer em memória na API
 
 ```
-SDK -> API (buffer) -> ClickHouse (batch INSERT periodico)
+SDK -> API (buffer) -> ClickHouse (batch INSERT periódico)
 ```
 
 - **Pros:** Simples, batch insert eficiente
-- **Contras:** Perde dados se API crashar, nao escala horizontal bem
+- **Contras:** Perde dados se API crashar, não escala horizontal bem
 
-## Analise
+## Análise
 
 ClickHouse performa melhor com INSERTs grandes e infrequentes:
 - 1000 INSERTs de 1 linha: lento, cria muitas parts
-- 1 INSERT de 1000 linhas: rapido, uma part
+- 1 INSERT de 1000 linhas: rápido, uma part
 
 INSERT direto sob pico de 10k/s = 10k INSERTs/s = ClickHouse sofre.
 
 Kafka permite:
-- API retorna 200 rapido (evento no Kafka)
+- API retorna 200 rápido (evento no Kafka)
 - Consumer acumula por 1 segundo, faz INSERT de 10k linhas
-- Se consumer cair, eventos nao perdidos
+- Se consumer cair, eventos não perdidos
 
-Buffer em memoria e fragil. Perder eventos de analytics e inaceitavel.
+Buffer em memória é frágil. Perder eventos de analytics é inaceitável.
 
-## Decisao
+## Decisão
 
 **Kafka como buffer** entre API e ClickHouse.
 
-Configuracao:
-- Topic particionado por tenant_id (ordenacao por cliente)
+Configuração:
+- Topic particionado por tenant_id (ordenação por cliente)
 - Consumer faz batch de 5000 eventos ou 1 segundo (o que vier primeiro)
 - Retention de 24h no Kafka (replay de problemas recentes)
 
-Latencia aceita: evento demora ate 2 segundos pra aparecer no dashboard. Ok pra analytics.
+Latência aceita: evento demora até 2 segundos pra aparecer no dashboard. Ok pra analytics.
 
 ## Riscos
 
-- Kafka como ponto de falha - mitigacao: cluster com replicacao, monitoramento
-- Lag do consumer crescer - mitigacao: alerta, autoescala de consumers
-- Ordem de eventos por usuario - mitigacao: particionamento por tenant garante ordem por cliente
+- Kafka como ponto de falha - mitigação: cluster com replicação, monitoramento
+- Lag do consumer crescer - mitigação: alerta, autoescala de consumers
+- Ordem de eventos por usuário - mitigação: particionamento por tenant garante ordem por cliente

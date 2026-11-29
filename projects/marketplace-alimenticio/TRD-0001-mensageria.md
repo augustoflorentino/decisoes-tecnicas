@@ -1,38 +1,38 @@
 # TRD-0001: Escolha de sistema de mensageria
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na stack inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na stack inicial)
 
 ## Contexto
 
-Precisa de fila pra operacoes async: notificacoes, processamento de imagem, emails. Volume estimado: ~10k jobs/dia no inicio, podendo chegar a 100k.
+Precisa de fila pra operações async: notificações, processamento de imagem, emails. Volume estimado: ~10k jobs/dia no início, podendo chegar a 100k.
 
-Restricoes:
-- Time pequeno, pouca experiencia com infra complexa
-- Budget limitado pra servicos gerenciados
-- Redis ja vai existir pro cache
+Restrições:
+- Time pequeno, pouca experiência com infra complexa
+- Budget limitado pra serviços gerenciados
+- Redis já vai existir pro cache
 
-## Opcoes
+## Opções
 
 ### A: Bull + Redis
-- **Pros:** Ja temos Redis, zero custo adicional, API simples, dashboard incluso
-- **Contras:** Redis nao foi feito pra ser message broker, limites de escala
+- **Pros:** Já temos Redis, zero custo adicional, API simples, dashboard incluso
+- **Contras:** Redis não foi feito pra ser message broker, limites de escala
 
 ### B: RabbitMQ
-- **Pros:** Feito pra isso, robusto, dead letter queues nativas, routing flexivel
-- **Contras:** Mais uma peca de infra, curva de aprendizado, custo de operacao
+- **Pros:** Feito pra isso, robusto, dead letter queues nativas, routing flexível
+- **Contras:** Mais uma peça de infra, curva de aprendizado, custo de operação
 
 ### C: AWS SQS
-- **Pros:** Gerenciado, escala infinita, integracao com Lambda
-- **Contras:** Vendor lock-in, custo por request escala mal, latencia maior
+- **Pros:** Gerenciado, escala infinita, integração com Lambda
+- **Contras:** Vendor lock-in, custo por request escala mal, latência maior
 
-## Decisao
+## Decisão
 
-**Opcao A: Bull + Redis**
+**Opção A: Bull + Redis**
 
-100k jobs/dia ainda ta dentro do que Redis aguenta. Complexidade baixa, time consegue operar. Se precisar migrar pra RabbitMQ no futuro, a abstracao do Bull ajuda.
+100k jobs/dia ainda tá dentro do que Redis aguenta. Complexidade baixa, time consegue operar. Se precisar migrar pra RabbitMQ no futuro, a abstração do Bull ajuda.
 
 ## Riscos
 
-- Redis como ponto unico de falha (cache + fila) - mitigacao: monitoramento agressivo, replica em standby
-- Se escalar alem do previsto, vai precisar migrar - mitigacao: manter interface abstrata
+- Redis como ponto único de falha (cache + fila) - mitigação: monitoramento agressivo, réplica em standby
+- Se escalar além do previsto, vai precisar migrar - mitigação: manter interface abstrata

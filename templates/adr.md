@@ -1,22 +1,22 @@
-# ADR-0000: [Titulo da decisao]
+# ADR-0000: [Título da decisão]
 
-- **Status:** Proposta | Aceita | Deprecada | Substituida por [ADR-XXXX]
+- **Status:** Proposta | Aceita | Deprecada | Substituída por [ADR-XXXX]
 - **Tags:** ...
 - **Trade-off relacionado:** [TRD-XXXX](link) *(opcional)*
 
 ## Contexto
 
-Qual problema ou necessidade motivou essa decisao?
+Qual problema ou necessidade motivou essa decisão?
 
-## Decisao
+## Decisão
 
 O que foi decidido.
 
 ## Justificativa
 
-Por que essa opcao foi escolhida (resumo, se houver trade-off linkado).
+Por que essa opção foi escolhida (resumo, se houver trade-off linkado).
 
-## Consequencias
+## Consequências
 
 - O que melhora
-- O que piora ou exige atencao
+- O que piora ou exige atenção

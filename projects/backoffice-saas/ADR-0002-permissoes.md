@@ -1,21 +1,21 @@
-# ADR-0002: Permissoes por recurso e acao
+# ADR-0002: Permissões por recurso e ação
 
 - **Status:** Aceita
-- **Tags:** permissoes, seguranca, rbac
+- **Tags:** permissões, segurança, rbac
 
 ## Contexto
 
-Backoffice usado por varios perfis:
-- Suporte: ve usuarios, nao edita pagamentos
-- Financeiro: ve e edita pagamentos, nao ve dados sensiveis
+Backoffice usado por vários perfis:
+- Suporte: vê usuários, não edita pagamentos
+- Financeiro: vê e edita pagamentos, não vê dados sensíveis
 - Admin: tudo
-- Auditor: ve tudo, nao edita nada
+- Auditor: vê tudo, não edita nada
 
-Sistema simples de roles (admin/user) nao cobre esses casos.
+Sistema simples de roles (admin/user) não cobre esses casos.
 
-## Decisao
+## Decisão
 
-Permissoes granulares: recurso + acao.
+Permissões granulares: recurso + ação.
 
 ```
 users:view
@@ -26,39 +26,39 @@ payments:refund
 logs:view
 ```
 
-Roles agrupam permissoes:
+Roles agrupam permissões:
 ```
 role:support = [users:view, orders:view, orders:edit]
 role:finance = [payments:*, reports:view]
 role:admin = [*:*]
 ```
 
-Usuario pode ter role + permissoes extras (ou revogadas).
+Usuário pode ter role + permissões extras (ou revogadas).
 
-Verificacao em dois pontos:
-1. API: middleware checa permissao antes de processar
-2. UI: esconde botoes/menus que usuario nao pode usar
+Verificação em dois pontos:
+1. API: middleware checa permissão antes de processar
+2. UI: esconde botões/menus que usuário não pode usar
 
 ## Justificativa
 
 **Roles fixas (admin, editor, viewer)**
 - Simples
-- Mas nao cobre casos intermediarios
-- Criacao de roles especificas prolifera
+- Mas não cobre casos intermediários
+- Criação de roles específicas prolifera
 
 **ACL por registro (user X pode ver order Y)**
-- Granularidade maxima
+- Granularidade máxima
 - Mas complexidade alta
 - Performance de checagem ruim
 
-**RBAC com permissoes granulares**
+**RBAC com permissões granulares**
 - Flexibilidade boa
-- Performance ok (cache de permissoes)
-- Modelo mental claro (recurso:acao)
+- Performance ok (cache de permissões)
+- Modelo mental claro (recurso:ação)
 
-## Consequencias
+## Consequências
 
-- Novo perfil criado em minutos (combinacao de permissoes)
-- UI reflete permissoes (sem botao que vai dar 403)
-- Cache de permissoes no Redis (checagem em < 1ms)
+- Novo perfil criado em minutos (combinação de permissões)
+- UI reflete permissões (sem botão que vai dar 403)
+- Cache de permissões no Redis (checagem em < 1ms)
 - Auditoria sabe exatamente o que cada role podia fazer

@@ -1,24 +1,24 @@
-# ADR-0003: Recorrencia como template com instancias materializadas
+# ADR-0003: Recorrência como template com instâncias materializadas
 
 - **Status:** Aceita
-- **Tags:** recorrencia, agendamento, modelo
+- **Tags:** recorrência, agendamento, modelo
 
 ## Contexto
 
-Paciente faz fisioterapia toda terca 14h por 3 meses. Como modelar?
+Paciente faz fisioterapia toda terça 14h por 3 meses. Como modelar?
 
-Opcoes:
+Opções:
 - Criar 12 agendamentos individuais
-- Criar regra de recorrencia e expandir em runtime
+- Criar regra de recorrência e expandir em runtime
 
 Problemas:
-- Paciente quer cancelar so uma sessao
-- Profissional quer mudar horario a partir de certa data
-- Paciente quer ver historico de sessoes passadas
+- Paciente quer cancelar só uma sessão
+- Profissional quer mudar horário a partir de certa data
+- Paciente quer ver histórico de sessões passadas
 
-## Decisao
+## Decisão
 
-Template de recorrencia + instancias materializadas.
+Template de recorrência + instâncias materializadas.
 
 ```sql
 recurrence_templates (
@@ -41,33 +41,33 @@ appointments (
 ```
 
 Fluxo:
-1. Cria template de recorrencia
-2. Job expande proximas N semanas em appointments reais
+1. Cria template de recorrência
+2. Job expande próximas N semanas em appointments reais
 3. Cada appointment pode ser editado/cancelado individualmente
-4. Edicao no template afeta apenas instancias futuras nao-modificadas
+4. Edição no template afeta apenas instâncias futuras não-modificadas
 
 ## Justificativa
 
 **Apenas regra (expand em runtime)**
-- Storage minimo
+- Storage mínimo
 - Mas query de disponibilidade precisa expandir toda vez
-- Modificacao individual impossivel
+- Modificação individual impossível
 - Performance ruim
 
-**Apenas instancias (sem template)**
+**Apenas instâncias (sem template)**
 - Simples
 - Mas "mudar todas as futuras" requer update em N registros
-- Sem visao de "qual a regra original"
+- Sem visão de "qual a regra original"
 
-**Template + instancias materializadas**
-- Query de disponibilidade e simples (appointments reais)
-- Modificacao individual funciona
-- Template preserva intencao original
-- "Alterar futuras" e bulk update nos nao-modificados
+**Template + instâncias materializadas**
+- Query de disponibilidade é simples (appointments reais)
+- Modificação individual funciona
+- Template preserva intenção original
+- "Alterar futuras" é bulk update nos não-modificados
 
-## Consequencias
+## Consequências
 
-- Cancelar uma sessao: update no appointment especifico
-- Mudar horario de todas: update no template + regenerar futuras
-- Historico preservado (appointments passados nao mudam)
-- Job diario materializa proximas 8 semanas
+- Cancelar uma sessão: update no appointment específico
+- Mudar horário de todas: update no template + regenerar futuras
+- Histórico preservado (appointments passados não mudam)
+- Job diário materializa próximas 8 semanas

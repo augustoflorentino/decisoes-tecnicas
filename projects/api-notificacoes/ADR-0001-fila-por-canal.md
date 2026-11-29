@@ -1,22 +1,22 @@
 # ADR-0001: Fila por canal com prioridade
 
 - **Status:** Aceita
-- **Tags:** filas, notificacoes, escalabilidade
+- **Tags:** filas, notificações, escalabilidade
 
 ## Contexto
 
-Sistema envia notificacoes por 4 canais: email, SMS, push, WhatsApp. Cada canal tem caracteristicas diferentes:
+Sistema envia notificações por 4 canais: email, SMS, push, WhatsApp. Cada canal tem características diferentes:
 
 - Email: alto volume, tolerante a delay
-- SMS: custo alto, precisa ser rapido
+- SMS: custo alto, precisa ser rápido
 - Push: volume massivo, delivery best-effort
 - WhatsApp: rate limit agressivo do provider
 
-Fila unica trava se um canal estiver lento.
+Fila única trava se um canal estiver lento.
 
-## Decisao
+## Decisão
 
-Fila separada por canal + niveis de prioridade.
+Fila separada por canal + níveis de prioridade.
 
 ```
 queue:email:high
@@ -29,17 +29,17 @@ queue:sms:normal
 
 Workers por canal, quantidade proporcional ao volume.
 
-Prioridade definida pelo tipo de notificacao:
-- High: OTP, confirmacao de pagamento, alertas criticos
-- Normal: atualizacoes de pedido, lembretes
+Prioridade definida pelo tipo de notificação:
+- High: OTP, confirmação de pagamento, alertas críticos
+- Normal: atualizações de pedido, lembretes
 - Low: marketing, newsletters
 
 ## Justificativa
 
-**Fila unica**
+**Fila única**
 - Simples
 - Mas canal lento bloqueia os outros
-- Nao permite escalar por canal
+- Não permite escalar por canal
 
 **Fila por produto/cliente**
 - Isolamento entre clientes
@@ -49,9 +49,9 @@ Prioridade definida pelo tipo de notificacao:
 **Fila por canal + prioridade**
 - Escala independente por canal
 - OTP passa na frente de marketing
-- Rate limit de WhatsApp nao afeta email
+- Rate limit de WhatsApp não afeta email
 
-## Consequencias
+## Consequências
 
 - OTP chega em < 5 segundos (fila high, poucos itens)
 - Newsletter pode demorar horas (fila low, alto volume)

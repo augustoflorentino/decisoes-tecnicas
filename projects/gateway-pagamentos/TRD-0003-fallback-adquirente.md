@@ -1,68 +1,68 @@
-# TRD-0003: Estrategia de fallback entre adquirentes
+# TRD-0003: Estratégia de fallback entre adquirentes
 
-- **Status:** Concluida
-- **ADR resultante:** [ADR-0002 - Roteamento dinamico de adquirente](ADR-0002-roteamento-adquirente.md)
+- **Status:** Concluída
+- **ADR resultante:** [ADR-0002 - Roteamento dinâmico de adquirente](ADR-0002-roteamento-adquirente.md)
 
 ## Contexto
 
-Adquirente principal do merchant esta fora. O que fazer?
+Adquirente principal do merchant está fora. O que fazer?
 
-Opcoes:
-1. Falhar a transacao
+Opções:
+1. Falhar a transação
 2. Tentar outro adquirente automaticamente
 3. Perguntar pro merchant em tempo real
 
-Cada uma tem implicacoes de UX, custo e risco.
+Cada uma tem implicações de UX, custo e risco.
 
-## Opcoes
+## Opções
 
 ### A: Fail fast (retorna erro)
 
 - **Pros:** Simples, merchant decide o que fazer, sem risco de taxa diferente
-- **Contras:** Transacao perdida, cliente vai embora, merchant perde venda
+- **Contras:** Transação perdida, cliente vai embora, merchant perde venda
 
-### B: Fallback automatico silencioso
+### B: Fallback automático silencioso
 
-- **Pros:** Transacao passa, cliente feliz, merchant nao perde venda
-- **Contras:** Taxa pode ser maior no adquirente secundario, merchant surpreso na fatura
+- **Pros:** Transação passa, cliente feliz, merchant não perde venda
+- **Contras:** Taxa pode ser maior no adquirente secundário, merchant surpreso na fatura
 
-### C: Fallback com notificacao
+### C: Fallback com notificação
 
-- **Pros:** Transacao passa, merchant sabe que foi fallback, pode contestar se quiser
-- **Contras:** Contestacao pos-fato e inutil (transacao ja foi)
+- **Pros:** Transação passa, merchant sabe que foi fallback, pode contestar se quiser
+- **Contras:** Contestação pós-fato é inútil (transação já foi)
 
-### D: Fallback com limite de diferenca
+### D: Fallback com limite de diferença
 
-- **Pros:** So faz fallback se taxa do secundario estiver dentro de margem aceitavel
-- **Contras:** Precisa saber taxa em tempo real (nem sempre disponivel)
+- **Pros:** Só faz fallback se taxa do secundário estiver dentro de margem aceitável
+- **Contras:** Precisa saber taxa em tempo real (nem sempre disponível)
 
-## Analise
+## Análise
 
 Dados de 3 meses:
-- 2.3% das transacoes falharam no adquirente primario
+- 2.3% das transações falharam no adquirente primário
 - Dessas, 89% passariam em outro adquirente
-- Diferenca media de taxa: 0.15%
-- Ticket medio: R$ 180
+- Diferença média de taxa: 0.15%
+- Ticket médio: R$ 180
 
 Conta:
-- Transacao perdida = R$ 180 de GMV perdido
+- Transação perdida = R$ 180 de GMV perdido
 - Fallback com taxa maior = R$ 0,27 a mais de custo (0.15% de R$ 180)
 
 Merchant prefere pagar R$ 0,27 a perder R$ 180.
 
-## Decisao
+## Decisão
 
-**Opcao C: Fallback automatico com notificacao**
+**Opção C: Fallback automático com notificação**
 
-- Fallback habilitado por padrao
+- Fallback habilitado por padrão
 - Merchant pode desabilitar se quiser
 - Webhook de `transaction.fallback` notifica quando acontece
-- Relatorio mensal mostra quantas transacoes foram salvas por fallback
+- Relatório mensal mostra quantas transações foram salvas por fallback
 
-Limite opcional: merchant pode configurar "so fallback se taxa < X%".
+Limite opcional: merchant pode configurar "só fallback se taxa < X%".
 
 ## Riscos
 
-- Merchant reclama de taxa maior - mitigacao: opt-out disponivel, transparencia total
-- Adquirente secundario tambem fora - mitigacao: permite ate 2 tentativas de fallback
-- Fallback pra adquirente com taxa muito maior - mitigacao: configuracao de limite por merchant
+- Merchant reclama de taxa maior - mitigação: opt-out disponível, transparência total
+- Adquirente secundário também fora - mitigação: permite até 2 tentativas de fallback
+- Fallback pra adquirente com taxa muito maior - mitigação: configuração de limite por merchant

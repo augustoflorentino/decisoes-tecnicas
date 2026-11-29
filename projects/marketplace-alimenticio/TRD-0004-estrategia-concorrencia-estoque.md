@@ -1,25 +1,25 @@
-# TRD-0004: Estrategia de concorrencia em estoque
+# TRD-0004: Estratégia de concorrência em estoque
 
-- **Status:** Concluida
-- **ADR resultante:** [ADR-0001 - Consistencia de estoque em alta concorrencia](ADR-0001-consistencia-estoque.md)
+- **Status:** Concluída
+- **ADR resultante:** [ADR-0001 - Consistência de estoque em alta concorrência](ADR-0001-consistencia-estoque.md)
 
 ## Contexto
 
-Flash sale: 50 unidades de produto, 200 usuarios tentando comprar ao mesmo tempo. Race condition classica.
+Flash sale: 50 unidades de produto, 200 usuários tentando comprar ao mesmo tempo. Race condition clássica.
 
-Cenario real que vai acontecer:
-- Usuario A le estoque = 1
-- Usuario B le estoque = 1
-- Usuario A decrementa pra 0, salva
-- Usuario B decrementa pra 0, salva (sobrescreveu)
-- Vendemos 2, tinhamos 1. Alguem vai ficar sem produto.
+Cenário real que vai acontecer:
+- Usuário A lê estoque = 1
+- Usuário B lê estoque = 1
+- Usuário A decrementa pra 0, salva
+- Usuário B decrementa pra 0, salva (sobrescreveu)
+- Vendemos 2, tínhamos 1. Alguém vai ficar sem produto.
 
-Restricoes:
-- Postgres como banco principal (nao tem DynamoDB ou similar)
+Restrições:
+- Postgres como banco principal (não tem DynamoDB ou similar)
 - Precisa funcionar em burst de requests
-- Experiencia do usuario nao pode degradar muito
+- Experiência do usuário não pode degradar muito
 
-## Opcoes
+## Opções
 
 ### A: Lock pessimista (SELECT FOR UPDATE)
 
@@ -31,10 +31,10 @@ UPDATE products SET stock = stock - 1;
 COMMIT;
 ```
 
-- **Pros:** Garantia absoluta, simples de entender, funciona em qualquer cenario
-- **Contras:** Serializa requests pro mesmo produto, throughput despenca, deadlock possivel se logica complexa
+- **Pros:** Garantia absoluta, simples de entender, funciona em qualquer cenário
+- **Contras:** Serializa requests pro mesmo produto, throughput despenca, deadlock possível se lógica complexa
 
-### B: Lock otimista com versao
+### B: Lock otimista com versão
 
 ```sql
 UPDATE products
@@ -43,22 +43,22 @@ WHERE id = ? AND version = ? AND stock > 0;
 -- checa rows affected
 ```
 
-- **Pros:** Sem lock no banco, retry e barato, escala melhor
-- **Contras:** Retry storm em alta concorrencia, logica de retry na aplicacao, pode frustrar usuario se retry falhar
+- **Pros:** Sem lock no banco, retry é barato, escala melhor
+- **Contras:** Retry storm em alta concorrência, lógica de retry na aplicação, pode frustrar usuário se retry falhar
 
 ### C: Fila de reservas (Redis + processamento sequencial)
 
 - **Pros:** Ordem garantida, sem race condition, pode confirmar reserva async
-- **Contras:** Latencia adicional, complexidade de infra, usuario espera confirmacao
+- **Contras:** Latência adicional, complexidade de infra, usuário espera confirmação
 
 ### D: CQRS com evento de reserva
 
 - **Pros:** Escalabilidade extrema, audit trail nativo, desacopla leitura de escrita
-- **Contras:** Consistencia eventual, complexidade absurda pra time pequeno, debugging dificil
+- **Contras:** Consistência eventual, complexidade absurda pra time pequeno, debugging difícil
 
-## Analise
+## Análise
 
-Testamos A e B em carga simulada (100 requests simultaneos pro mesmo produto):
+Testamos A e B em carga simulada (100 requests simultâneos pro mesmo produto):
 
 **Lock pessimista:**
 - p50: 45ms
@@ -70,21 +70,21 @@ Testamos A e B em carga simulada (100 requests simultaneos pro mesmo produto):
 - p99: 180ms (com retry)
 - ~15% precisou de 1 retry, ~2% precisou de 2
 
-Opcao C adiciona ~50ms de latencia base. Pra flash sale, usuario quer resposta instantanea.
+Opção C adiciona ~50ms de latência base. Pra flash sale, usuário quer resposta instantânea.
 
-Opcao D e overengineering. Time de 3 pessoas nao vai manter event sourcing.
+Opção D é overengineering. Time de 3 pessoas não vai manter event sourcing.
 
-## Decisao
+## Decisão
 
-**Opcao B: Lock otimista com versao**, com ajustes:
+**Opção B: Lock otimista com versão**, com ajustes:
 
 1. Retry com backoff exponencial (max 3 tentativas)
-2. Se todas falharem, retorna "produto esgotado" (melhor que vender o que nao tem)
+2. Se todas falharem, retorna "produto esgotado" (melhor que vender o que não tem)
 3. Monitoramento de taxa de retry pra detectar problema
 
-Trade-off aceito: em concorrencia extrema, alguns usuarios vao ver "esgotado" mesmo tendo estoque. Preferivel a oversell.
+Trade-off aceito: em concorrência extrema, alguns usuários vão ver "esgotado" mesmo tendo estoque. Preferível a oversell.
 
 ## Riscos identificados
 
-- Retry storm degradar banco - mitigacao: circuit breaker, rate limit por usuario
-- Usuario frustrado com "esgotado" falso - mitigacao: mensagem clara, botao de "avisar quando voltar"
+- Retry storm degradar banco - mitigação: circuit breaker, rate limit por usuário
+- Usuário frustrado com "esgotado" falso - mitigação: mensagem clara, botão de "avisar quando voltar"

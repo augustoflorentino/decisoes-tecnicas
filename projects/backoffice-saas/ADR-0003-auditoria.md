@@ -1,19 +1,19 @@
-# ADR-0003: Audit log imutavel com contexto
+# ADR-0003: Audit log imutável com contexto
 
 - **Status:** Aceita
-- **Tags:** auditoria, compliance, seguranca
+- **Tags:** auditoria, compliance, segurança
 
 ## Contexto
 
-Backoffice manipula dados sensiveis. Regulatorio exige saber quem fez o que e quando. Investigacao de incidente precisa de trilha completa.
+Backoffice manipula dados sensíveis. Regulatório exige saber quem fez o que e quando. Investigação de incidente precisa de trilha completa.
 
 Requisitos:
-- Quem fez a acao (usuario, IP, sessao)
-- O que foi feito (operacao, entidade, campos alterados)
+- Quem fez a ação (usuário, IP, sessão)
+- O que foi feito (operação, entidade, campos alterados)
 - Quando (timestamp preciso)
 - Valores antes e depois
 
-## Decisao
+## Decisão
 
 Audit log em tabela append-only com contexto completo.
 
@@ -33,9 +33,9 @@ CREATE TABLE audit_log (
 )
 ```
 
-Tabela sem UPDATE ou DELETE. Particao por mes pra performance.
+Tabela sem UPDATE ou DELETE. Partição por mês pra performance.
 
-Campos sensiveis mascarados no log:
+Campos sensíveis mascarados no log:
 ```json
 {"password": {"old": "[REDACTED]", "new": "[REDACTED]"}}
 ```
@@ -44,25 +44,25 @@ Campos sensiveis mascarados no log:
 
 **Log em arquivo**
 - Simples
-- Mas busca e dificil
-- Rotacao pode perder dados
+- Mas busca é difícil
+- Rotação pode perder dados
 
 **Trigger de banco**
-- Automatico
-- Mas nao captura contexto (quem, IP)
+- Automático
+- Mas não captura contexto (quem, IP)
 - Performance impactada
 
-**Log explicito na aplicacao**
+**Log explícito na aplicação**
 - Controle total do que logar
-- Contexto completo disponivel
-- Mascaramento de dados sensiveis
+- Contexto completo disponível
+- Mascaramento de dados sensíveis
 
-Trade-off: precisa lembrar de logar. Mitigado com decorator automatico no CRUD dinamico.
+Trade-off: precisa lembrar de logar. Mitigado com decorator automático no CRUD dinâmico.
 
-## Consequencias
+## Consequências
 
-- Investigacao de incidente: "quem alterou X?" respondido em segundos
+- Investigação de incidente: "quem alterou X?" respondido em segundos
 - Compliance: trilha completa pra auditores
-- Decorator @Audited no controller gera log automatico
-- Retencao de 5 anos (requisito legal)
+- Decorator @Audited no controller gera log automático
+- Retenção de 5 anos (requisito legal)
 - Elasticsearch indexa pra busca full-text

@@ -1,57 +1,57 @@
-# ADR-0003: Deduplicacao de notificacoes por janela
+# ADR-0003: Deduplicação de notificações por janela
 
 - **Status:** Aceita
-- **Tags:** deduplicacao, spam, experiencia
+- **Tags:** deduplicação, spam, experiência
 
 ## Contexto
 
-Bug no sistema de pedidos dispara 5 webhooks pro mesmo evento. Cada um gera notificacao. Cliente recebe 5 SMS iguais. Reclama. Custo de SMS x5.
+Bug no sistema de pedidos dispara 5 webhooks pro mesmo evento. Cada um gera notificação. Cliente recebe 5 SMS iguais. Reclama. Custo de SMS x5.
 
-Mesmo cenario legitimo: usuario clica 3 vezes no botao de reenviar codigo. Recebe 3 OTPs, so o ultimo vale.
+Mesmo cenário legítimo: usuário clica 3 vezes no botão de reenviar código. Recebe 3 OTPs, só o último vale.
 
-## Decisao
+## Decisão
 
-Deduplicacao por chave composta em janela temporal.
+Deduplicação por chave composta em janela temporal.
 
 ```
 Chave: {notification_type}:{recipient}:{content_hash}
-TTL: configuravel por tipo (default 5 minutos)
+TTL: configurável por tipo (default 5 minutos)
 ```
 
 Fluxo:
-1. Notificacao chega
-2. Gera chave de deduplicacao
+1. Notificação chega
+2. Gera chave de deduplicação
 3. Verifica se existe no Redis
 4. Se existe, descarta (log de duplicata)
-5. Se nao existe, processa e salva chave com TTL
+5. Se não existe, processa e salva chave com TTL
 
-Configuracao por tipo:
-- OTP: janela de 30 segundos, content_hash inclui codigo
-- Atualizacao de pedido: janela de 5 minutos
+Configuração por tipo:
+- OTP: janela de 30 segundos, content_hash inclui código
+- Atualização de pedido: janela de 5 minutos
 - Marketing: janela de 24 horas
 
 ## Justificativa
 
-**Sem deduplicacao**
+**Sem deduplicação**
 - Simples
 - Mas spam acidental acontece
-- Custo desnecessario
+- Custo desnecessário
 
-**Deduplicacao por ID externo**
-- Depende do caller enviar ID unico
-- Se nao enviar, nao funciona
-- Nao pega duplicatas legitimas (retry do caller)
+**Deduplicação por ID externo**
+- Depende do caller enviar ID único
+- Se não enviar, não funciona
+- Não pega duplicatas legítimas (retry do caller)
 
-**Deduplicacao por conteudo + janela**
-- Funciona mesmo se caller nao colaborar
-- Janela configuravel por caso de uso
+**Deduplicação por conteúdo + janela**
+- Funciona mesmo se caller não colaborar
+- Janela configurável por caso de uso
 - Content hash pega duplicatas exatas
 
-Trade-off: notificacao legitima identica dentro da janela e descartada. Raro e aceitavel.
+Trade-off: notificação legítima idêntica dentro da janela é descartada. Raro e aceitável.
 
-## Consequencias
+## Consequências
 
-- Zero spam por bug de integracao
+- Zero spam por bug de integração
 - Custo de SMS/WhatsApp controlado
-- Log de duplicatas ajuda debug de integracoes problematicas
-- Caller pode forcar envio com flag skip_dedup se necessario
+- Log de duplicatas ajuda debug de integrações problemáticas
+- Caller pode forçar envio com flag skip_dedup se necessário

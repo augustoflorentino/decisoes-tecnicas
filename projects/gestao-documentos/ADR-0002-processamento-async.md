@@ -1,4 +1,4 @@
-# ADR-0002: Processamento assincrono com status tracking
+# ADR-0002: Processamento assíncrono com status tracking
 
 - **Status:** Aceita
 - **Tags:** processamento, async, filas
@@ -6,14 +6,14 @@
 ## Contexto
 
 Upload de documento dispara processamentos:
-- Extracao de texto (OCR)
-- Geracao de thumbnail
-- Validacao de assinatura (se PDF assinado)
-- Indexacao pra busca
+- Extração de texto (OCR)
+- Geração de thumbnail
+- Validação de assinatura (se PDF assinado)
+- Indexação pra busca
 
-Alguns demoram segundos, outros minutos. Usuario nao pode esperar.
+Alguns demoram segundos, outros minutos. Usuário não pode esperar.
 
-## Decisao
+## Decisão
 
 Upload retorna imediatamente. Processamento via fila com status tracking.
 
@@ -47,25 +47,25 @@ UI mostra progresso:
 
 ## Justificativa
 
-**Processamento sincrono**
+**Processamento síncrono**
 - Simples
 - Mas timeout em arquivos grandes
-- Experiencia ruim (usuario espera minutos)
+- Experiência ruim (usuário espera minutos)
 
 **Fire-and-forget (sem tracking)**
-- Rapido pra usuario
+- Rápido pra usuário
 - Mas sem visibilidade do progresso
 - Erro silencioso
 
 **Async com status tracking**
-- Usuario recebe feedback imediato
-- Progresso visivel
+- Usuário recebe feedback imediato
+- Progresso visível
 - Retry de jobs falhos
 - Dashboard de jobs pra ops
 
-## Consequencias
+## Consequências
 
 - Upload de 50MB retorna em 2 segundos
 - OCR de documento longo roda em background
-- Retry automatico de jobs falhos (3x)
+- Retry automático de jobs falhos (3x)
 - Dashboard mostra fila de processamento

@@ -1,32 +1,32 @@
-# ADR-0004: Retencao em camadas com downsampling
+# ADR-0004: Retenção em camadas com downsampling
 
 - **Status:** Aceita
-- **Tags:** retencao, storage, custo
+- **Tags:** retenção, storage, custo
 
 ## Contexto
 
-Dados de analytics crescem indefinidamente. Storage custa dinheiro. Mas cliente quer ver historico de anos atras.
+Dados de analytics crescem indefinidamente. Storage custa dinheiro. Mas cliente quer ver histórico de anos atrás.
 
-Dilema: guardar tudo pra sempre (caro) ou deletar apos X dias (perde historico).
+Dilema: guardar tudo pra sempre (caro) ou deletar após X dias (perde histórico).
 
-## Decisao
+## Decisão
 
-Retencao em camadas com downsampling progressivo.
+Retenção em camadas com downsampling progressivo.
 
 ```
 Camada 1: Raw events
-- Retencao: 90 dias
+- Retenção: 90 dias
 - Granularidade: evento individual
 - Storage: ~80% do total
 
 Camada 2: Agregado por hora
-- Retencao: 1 ano
-- Granularidade: metricas por hora
+- Retenção: 1 ano
+- Granularidade: métricas por hora
 - Storage: ~15% do total
 
 Camada 3: Agregado por dia
-- Retencao: indefinido
-- Granularidade: metricas por dia
+- Retenção: indefinido
+- Granularidade: métricas por dia
 - Storage: ~5% do total
 ```
 
@@ -36,28 +36,28 @@ Jobs noturnos:
 
 ## Justificativa
 
-**Retencao unica (ex: 1 ano de tudo)**
+**Retenção única (ex: 1 ano de tudo)**
 - Simples
-- Mas ou guarda demais (caro) ou de menos (perde historico)
-- Nao reflete valor dos dados (recente vale mais)
+- Mas ou guarda demais (caro) ou de menos (perde histórico)
+- Não reflete valor dos dados (recente vale mais)
 
-**Compressao agressiva de dados antigos**
+**Compressão agressiva de dados antigos**
 - Reduz storage
-- Mas nao reduz volume de linhas
+- Mas não reduz volume de linhas
 - Queries antigas continuam lentas
 
 **Downsampling em camadas**
 - Storage otimizado por valor dos dados
-- Historico longo disponivel (agregado)
-- Queries sobre dados antigos sao rapidas (menos linhas)
-- Cliente pode pagar por retencao maior de raw se quiser
+- Histórico longo disponível (agregado)
+- Queries sobre dados antigos são rápidas (menos linhas)
+- Cliente pode pagar por retenção maior de raw se quiser
 
-Trade-off: perde granularidade de evento apos 90 dias. Aceitavel porque 99% das queries olham ultimos 30 dias.
+Trade-off: perde granularidade de evento após 90 dias. Aceitável porque 99% das queries olham últimos 30 dias.
 
-## Consequencias
+## Consequências
 
-- Storage cresce linear com novos clientes, nao com tempo
-- Dashboard de 2 anos atras carrega rapido
-- Custo previsivel por cliente
-- Tier de pricing baseado em retencao de raw
+- Storage cresce linear com novos clientes, não com tempo
+- Dashboard de 2 anos atrás carrega rápido
+- Custo previsível por cliente
+- Tier de pricing baseado em retenção de raw
 - Jobs de downsampling precisam de monitoramento

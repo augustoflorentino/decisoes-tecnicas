@@ -1,17 +1,17 @@
-# ADR-0001: CRUD dinamico via metadata
+# ADR-0001: CRUD dinâmico via metadata
 
 - **Status:** Aceita
 - **Tags:** crud, admin, produtividade
 
 ## Contexto
 
-Cada produto precisa de backoffice pra operacoes internas: ver usuarios, editar configs, consultar logs. Hoje cada produto implementa do zero.
+Cada produto precisa de backoffice pra operações internas: ver usuários, editar configs, consultar logs. Hoje cada produto implementa do zero.
 
-Problema: 80% das telas sao CRUD simples. Reimplementar tabela com filtro, paginacao, formulario de edicao toda vez e desperdicio.
+Problema: 80% das telas são CRUD simples. Reimplementar tabela com filtro, paginação, formulário de edição toda vez é desperdício.
 
-## Decisao
+## Decisão
 
-CRUD gerado dinamicamente a partir de definicao de metadata.
+CRUD gerado dinamicamente a partir de definição de metadata.
 
 ```typescript
 const entityConfig = {
@@ -30,30 +30,30 @@ const entityConfig = {
 }
 ```
 
-Frontend renderiza tabela, filtros, formularios a partir do metadata. Backend gera queries dinamicamente.
+Frontend renderiza tabela, filtros, formulários a partir do metadata. Backend gera queries dinamicamente.
 
 ## Justificativa
 
 **CRUD manual por entidade**
 - Controle total
 - Mas tempo de desenvolvimento alto
-- Inconsistencia entre telas
+- Inconsistência entre telas
 
-**Geradores de codigo (scaffolding)**
+**Geradores de código (scaffolding)**
 - Gera uma vez, depois customiza
-- Mas atualizacao do gerador nao propaga
-- Codigo gerado vira legacy
+- Mas atualização do gerador não propaga
+- Código gerado vira legacy
 
-**CRUD dinamico via metadata**
-- Define uma vez, renderiza automatico
-- Atualizacao do framework beneficia todos
-- Customizacao via hooks quando necessario
+**CRUD dinâmico via metadata**
+- Define uma vez, renderiza automático
+- Atualização do framework beneficia todos
+- Customização via hooks quando necessário
 
-Trade-off: casos muito custom nao cabem no framework. Esses continuam manuais.
+Trade-off: casos muito custom não cabem no framework. Esses continuam manuais.
 
-## Consequencias
+## Consequências
 
-- Nova entidade CRUD em 10 minutos (so metadata)
+- Nova entidade CRUD em 10 minutos (só metadata)
 - 15 telas de admin geradas, 3 manuais (casos especiais)
 - Bug no componente de tabela corrigido uma vez, todos ganham
-- Onboarding rapido (padrao conhecido)
+- Onboarding rápido (padrão conhecido)

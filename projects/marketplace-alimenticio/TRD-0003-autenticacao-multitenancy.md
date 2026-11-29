@@ -1,36 +1,36 @@
-# TRD-0003: Estrategia de autenticacao multi-role
+# TRD-0003: Estratégia de autenticação multi-role
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na stack inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na stack inicial)
 
 ## Contexto
 
-Tres tipos de usuario: vendedor, cliente, admin. Cada um acessa partes diferentes do sistema. Vendedor ve seus produtos, cliente ve catalogo, admin ve tudo.
+Três tipos de usuário: vendedor, cliente, admin. Cada um acessa partes diferentes do sistema. Vendedor vê seus produtos, cliente vê catálogo, admin vê tudo.
 
-Problema: como separar permissoes sem complicar demais? Tem que ser seguro mas sem virar burocracia de enterprise.
+Problema: como separar permissões sem complicar demais? Tem que ser seguro mas sem virar burocracia de enterprise.
 
-Restricoes:
-- Time pequeno, nao da pra manter sistema complexo de permissoes
+Restrições:
+- Time pequeno, não dá pra manter sistema complexo de permissões
 - Precisa funcionar em mobile (app futuro)
-- Vendedor pode ter funcionarios com acesso limitado
+- Vendedor pode ter funcionários com acesso limitado
 
-## Opcoes
+## Opções
 
 ### A: JWT com roles no token
-- **Pros:** Stateless, facil de validar, funciona bem com mobile, escala horizontal trivial
-- **Contras:** Revogacao de token e complicada, token grande se tiver muita claim, refresh token precisa de cuidado
+- **Pros:** Stateless, fácil de validar, funciona bem com mobile, escala horizontal trivial
+- **Contras:** Revogação de token é complicada, token grande se tiver muita claim, refresh token precisa de cuidado
 
 ### B: Session tradicional (Redis)
-- **Pros:** Revogacao instantanea, session data flexivel, familiar
+- **Pros:** Revogação instantânea, session data flexível, familiar
 - **Contras:** Lookup no Redis em todo request, problema se Redis cair, CORS mais chato
 
 ### C: JWT + blacklist no Redis
-- **Pros:** Melhor dos dois mundos, revogacao funciona, ainda e stateless pro caso comum
+- **Pros:** Melhor dos dois mundos, revogação funciona, ainda é stateless pro caso comum
 - **Contras:** Complexidade adicional, blacklist pode crescer, precisa limpar periodicamente
 
-## Decisao
+## Decisão
 
-**Opcao A: JWT com roles no token**, aceitando as limitacoes.
+**Opção A: JWT com roles no token**, aceitando as limitações.
 
 Token estruturado:
 ```json
@@ -43,15 +43,15 @@ Token estruturado:
 }
 ```
 
-Refresh token com duracao longa (7 dias) armazenado em httpOnly cookie. Access token curto (15min) mitiga problema de revogacao - no pior caso, acesso indevido dura 15min.
+Refresh token com duração longa (7 dias) armazenado em httpOnly cookie. Access token curto (15min) mitiga problema de revogação - no pior caso, acesso indevido dura 15min.
 
-Para casos criticos (vendedor demitido, conta comprometida), endpoint de logout forca troca do refresh token no proximo request.
+Para casos críticos (vendedor demitido, conta comprometida), endpoint de logout força troca do refresh token no próximo request.
 
 ## Riscos
 
-- Token vazado fica valido por 15min - mitigacao: tempo curto, monitorar padroes anomalos
-- Permissions no token podem ficar desatualizadas - mitigacao: refresh token atualiza claims, role changes forcam re-login
-- Funcionario de vendedor com escopo errado - mitigacao: permissions granulares checadas no backend, nunca confiar so no token
+- Token vazado fica válido por 15min - mitigação: tempo curto, monitorar padrões anômalos
+- Permissions no token podem ficar desatualizadas - mitigação: refresh token atualiza claims, role changes forçam re-login
+- Funcionário de vendedor com escopo errado - mitigação: permissions granulares checadas no backend, nunca confiar só no token
 
 ## Notas
 
@@ -63,4 +63,4 @@ Guard no NestJS checa role + permissions. Decorator customizado pra simplificar:
 updateProduct() { ... }
 ```
 
-Permissions sao aditivas. Vendedor owner tem todas, funcionario tem subset.
+Permissions são aditivas. Vendedor owner tem todas, funcionário tem subset.

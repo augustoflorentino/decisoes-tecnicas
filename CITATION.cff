@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-title: Decisoes Tecnicas
+title: Decisões Técnicas
 message: >-
-  Se voce usar este trabalho e quiser cita-lo,
+  Se você usar este trabalho e quiser citá-lo,
   pode usar os metadados deste arquivo.
 type: software
 authors:
@@ -12,7 +12,7 @@ authors:
     orcid: 'https://orcid.org/0009-0000-4966-9299'
 repository-code: 'https://github.com/augustoflorentino/decisoes-tecnicas/'
 abstract: >-
-  Registro de decisoes tecnicas e analises de trade-offs.
+  Registro de decisões técnicas e análises de trade-offs.
 references:
   - type: software
     title: Architecture Decision Record (ADR)
@@ -21,4 +21,4 @@ references:
         family-names: Henderson
     repository-code: 'https://github.com/joelparkerhenderson/architecture-decision-record/'
     notes: >-
-      Repositorio de referencia para aprender sobre ADRs.
+      Repositório de referência para aprender sobre ADRs.

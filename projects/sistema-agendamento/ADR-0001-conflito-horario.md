@@ -1,23 +1,23 @@
-# ADR-0001: Lock otimista para conflitos de horario
+# ADR-0001: Lock otimista para conflitos de horário
 
 - **Status:** Aceita
-- **Tags:** agendamento, concorrencia, conflito
-- **Trade-off:** [TRD-0001 - Slots fixos vs horarios flexiveis](TRD-0001-slots.md)
+- **Tags:** agendamento, concorrência, conflito
+- **Trade-off:** [TRD-0001 - Slots fixos vs horários flexíveis](TRD-0001-slots.md)
 
 ## Contexto
 
-Dois clientes tentam agendar mesmo horario com mesmo profissional. Race condition classica.
+Dois clientes tentam agendar mesmo horário com mesmo profissional. Race condition clássica.
 
-Cenario:
-- Cliente A ve horario 14h disponivel
-- Cliente B ve horario 14h disponivel
+Cenário:
+- Cliente A vê horário 14h disponível
+- Cliente B vê horário 14h disponível
 - Cliente A confirma 14h
 - Cliente B confirma 14h
-- Conflito: dois agendamentos no mesmo horario
+- Conflito: dois agendamentos no mesmo horário
 
-## Decisao
+## Decisão
 
-Lock otimista com verificacao de sobreposicao no momento do INSERT.
+Lock otimista com verificação de sobreposição no momento do INSERT.
 
 ```sql
 INSERT INTO appointments (professional_id, start_time, end_time, ...)
@@ -31,9 +31,9 @@ WHERE NOT EXISTS (
 RETURNING id
 ```
 
-Se retornar 0 linhas, conflito detectado. Retorna erro pro cliente com horarios alternativos.
+Se retornar 0 linhas, conflito detectado. Retorna erro pro cliente com horários alternativos.
 
-Indice parcial pra performance:
+Índice parcial pra performance:
 ```sql
 CREATE INDEX idx_appointments_overlap
 ON appointments (professional_id, start_time, end_time)
@@ -44,20 +44,20 @@ WHERE status != 'cancelled'
 
 **Lock pessimista (SELECT FOR UPDATE)**
 - Funciona, mas serializa todas as reservas do profissional
-- Latencia alta em horario de pico
+- Latência alta em horário de pico
 
 **Lock no Redis antes de tentar**
-- Rapido, mas adiciona ponto de falha
-- Inconsistencia se Redis e Postgres divergirem
+- Rápido, mas adiciona ponto de falha
+- Inconsistência se Redis e Postgres divergirem
 
 **Lock otimista com constraint**
-- Banco garante consistencia
-- Nao serializa requests
-- Retry e barato (cliente escolhe outro horario)
+- Banco garante consistência
+- Não serializa requests
+- Retry é barato (cliente escolhe outro horário)
 
-## Consequencias
+## Consequências
 
 - Zero agendamentos duplicados
 - UX: cliente recebe erro claro com alternativas
-- Query de disponibilidade exclui horarios com conflito potencial
+- Query de disponibilidade exclui horários com conflito potencial
 - Cancelamento libera slot imediatamente

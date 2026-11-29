@@ -1,18 +1,18 @@
-# TRD-0002: Permissoes em banco vs em codigo
+# TRD-0002: Permissões em banco vs em código
 
-- **Status:** Concluida
-- **ADR resultante:** [ADR-0002 - Permissoes por recurso e acao](ADR-0002-permissoes.md)
+- **Status:** Concluída
+- **ADR resultante:** [ADR-0002 - Permissões por recurso e ação](ADR-0002-permissoes.md)
 
 ## Contexto
 
-Sistema de permissoes precisa de:
-- Definicao de quais permissoes existem
-- Atribuicao de permissoes a roles/usuarios
-- Verificacao em runtime
+Sistema de permissões precisa de:
+- Definição de quais permissões existem
+- Atribuição de permissões a roles/usuários
+- Verificação em runtime
 
-Onde guardar a definicao das permissoes?
+Onde guardar a definição das permissões?
 
-## Opcoes
+## Opções
 
 ### A: Hardcoded em constantes
 
@@ -24,7 +24,7 @@ const PERMISSIONS = {
 ```
 
 - **Pros:** Type-safe, autocomplete, sem consulta ao banco
-- **Contras:** Deploy pra adicionar permissao, nao da pra criar roles dinamicamente
+- **Contras:** Deploy pra adicionar permissão, não dá pra criar roles dinamicamente
 
 ### B: Banco de dados
 
@@ -33,45 +33,45 @@ permissions (id, name, description)
 role_permissions (role_id, permission_id)
 ```
 
-- **Pros:** Dinamico, admin pode criar roles/permissoes
-- **Contras:** Typo em nome de permissao nao e pego em compile time, lookup em toda checagem
+- **Pros:** Dinâmico, admin pode criar roles/permissões
+- **Contras:** Typo em nome de permissão não é pego em compile time, lookup em toda checagem
 
-### C: Hibrido (definicao em codigo, atribuicao em banco)
+### C: Híbrido (definição em código, atribuição em banco)
 
-Permissoes definidas em codigo (enum/const). Roles e atribuicoes em banco.
+Permissões definidas em código (enum/const). Roles e atribuições em banco.
 
-- **Pros:** Permissoes sao type-safe, roles sao dinamicas
-- **Contras:** Nova permissao requer deploy (aceitavel)
+- **Pros:** Permissões são type-safe, roles são dinâmicas
+- **Contras:** Nova permissão requer deploy (aceitável)
 
-## Analise
+## Análise
 
-Permissoes novas sao raras (quando adiciona feature nova). Roles novas sao frequentes (cliente quer perfil custom).
+Permissões novas são raras (quando adiciona feature nova). Roles novas são frequentes (cliente quer perfil custom).
 
-Hibrido:
-- `users:edit` em codigo - pego em compile se errar
-- Role "Suporte N2" criada pelo admin - flexivel
+Híbrido:
+- `users:edit` em código - pego em compile se errar
+- Role "Suporte N2" criada pelo admin - flexível
 
-Cache de permissoes do usuario no Redis. Lookup sem ir no banco.
+Cache de permissões do usuário no Redis. Lookup sem ir no banco.
 
-## Decisao
+## Decisão
 
-**Hibrido**: permissoes em codigo, roles e atribuicoes em banco.
+**Híbrido**: permissões em código, roles e atribuições em banco.
 
 ```typescript
-// codigo - type safe
+// código - type safe
 export const Permissions = {
   users: ['view', 'edit', 'delete'] as const,
   payments: ['view', 'refund'] as const,
 }
 
-// banco - dinamico
+// banco - dinâmico
 roles (id, name, permissions: text[])
 user_roles (user_id, role_id)
 ```
 
-Seed popula roles padrao. Admin cria novas combinando permissoes existentes.
+Seed popula roles padrão. Admin cria novas combinando permissões existentes.
 
 ## Riscos
 
-- Permissao removida do codigo mas role ainda referencia - mitigacao: migration valida consistencia
-- Cache desatualizado - mitigacao: invalidar cache quando role/usuario atualizado
+- Permissão removida do código mas role ainda referência - mitigação: migration valida consistência
+- Cache desatualizado - mitigação: invalidar cache quando role/usuário atualizado

@@ -1,27 +1,27 @@
 # TRD-0002: Dual gateway externo e interno
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na infra inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na infra inicial)
 
 ## Contexto
 
-Microservicos precisam de:
+Microsserviços precisam de:
 1. Ponto de entrada pro mundo externo (frontend, webhooks)
-2. Comunicacao interna entre servicos
+2. Comunicação interna entre serviços
 
-Uma solucao ou duas?
+Uma solução ou duas?
 
-## Opcoes
+## Opções
 
-### A: Gateway unico pra tudo (Kong/Nginx)
+### A: Gateway único pra tudo (Kong/Nginx)
 
 ```
 Internet -> Kong -> [BFF, Webhook, Core, Chatbot, ...]
-Servicos internos -> Kong -> [outros servicos]
+Serviços internos -> Kong -> [outros serviços]
 ```
 
-- **Pros:** Uma ferramenta, configuracao centralizada
-- **Contras:** Kong/Enterprise e caro, Nginx nao tem service discovery nativo
+- **Pros:** Uma ferramenta, configuração centralizada
+- **Contras:** Kong/Enterprise é caro, Nginx não tem service discovery nativo
 
 ### B: Mesh completo (Istio/Linkerd)
 
@@ -29,48 +29,48 @@ Servicos internos -> Kong -> [outros servicos]
 Tudo via sidecar proxy
 ```
 
-- **Pros:** Observabilidade total, mTLS automatico, traffic management
+- **Pros:** Observabilidade total, mTLS automático, traffic management
 - **Contras:** Complexidade absurda, overhead de recursos, overkill pro volume
 
 ### C: Nginx externo + Traefik interno
 
 ```
 Internet -> Nginx -> [BFF, Webhook]
-Servicos internos -> Traefik -> [outros servicos]
+Serviços internos -> Traefik -> [outros serviços]
 ```
 
 - **Pros:** Cada um otimizado pra seu caso, Traefik tem service discovery via labels
 - **Contras:** Duas ferramentas, duas configs
 
-## Analise
+## Análise
 
-**Nginx** e imbativel pra:
+**Nginx** é imbatível pra:
 - SSL termination
 - Rate limiting de borda
-- Configuracao estatica (endpoints conhecidos)
-- Performance com recursos minimos
+- Configuração estática (endpoints conhecidos)
+- Performance com recursos mínimos
 
-**Traefik** e melhor pra:
-- Service discovery dinamico (containers sobem e descem)
-- Health check automatico
+**Traefik** é melhor pra:
+- Service discovery dinâmico (containers sobem e descem)
+- Health check automático
 - Dashboard de debug
-- Configuracao via labels no docker-compose
+- Configuração via labels no docker-compose
 
 Combinar os dois usa o melhor de cada.
 
-## Decisao
+## Decisão
 
-**Opcao C: Nginx externo + Traefik interno**
+**Opção C: Nginx externo + Traefik interno**
 
 ```
 Internet -> Nginx (SSL, rate limit) -> BFF/Webhook
 BFF -> Traefik -> [Core, Chatbot, CRM, ...]
-Servicos -> Traefik -> [outros servicos]
+Serviços -> Traefik -> [outros serviços]
 ```
 
-Traefik descobre servicos automaticamente. Escalar um servico nao precisa mudar config.
+Traefik descobre serviços automaticamente. Escalar um serviço não precisa mudar config.
 
 ## Riscos
 
-- Duas ferramentas pra aprender - mitigacao: Nginx config e simples, Traefik e declarativo
-- Traefik pode ser ponto unico de falha interno - mitigacao: health check, replica em standby
+- Duas ferramentas pra aprender - mitigação: Nginx config é simples, Traefik é declarativo
+- Traefik pode ser ponto único de falha interno - mitigação: health check, réplica em standby

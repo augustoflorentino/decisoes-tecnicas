@@ -1,21 +1,21 @@
 # ADR-0002: Template engine com fallback por canal
 
 - **Status:** Aceita
-- **Tags:** templates, notificacoes, conteudo
+- **Tags:** templates, notificações, conteúdo
 
 ## Contexto
 
-Mesma notificacao vai por multiplos canais. Conteudo precisa adaptar:
-- Email: HTML rico, imagens, botoes
+Mesma notificação vai por múltiplos canais. Conteúdo precisa adaptar:
+- Email: HTML rico, imagens, botões
 - SMS: 160 caracteres, texto puro
-- Push: titulo curto + corpo de 2 linhas
+- Push: título curto + corpo de 2 linhas
 - WhatsApp: markdown simples, sem HTML
 
-Manter N versoes de cada notificacao e trabalhoso.
+Manter N versões de cada notificação é trabalhoso.
 
-## Decisao
+## Decisão
 
-Template base unico com transformadores por canal.
+Template base único com transformadores por canal.
 
 ```
 Template base (Handlebars):
@@ -24,31 +24,31 @@ Template base (Handlebars):
 Transformadores:
 - email: renderiza HTML, adiciona header/footer, imagens
 - sms: trunca em 160 chars, remove links longos
-- push: extrai titulo (primeira frase), corpo (resto)
+- push: extrai título (primeira frase), corpo (resto)
 - whatsapp: converte pra markdown, adiciona emojis config
 ```
 
-Fallback: se template especifico do canal existe, usa. Senao, transforma o base.
+Fallback: se template específico do canal existe, usa. Senão, transforma o base.
 
 ## Justificativa
 
-**Template por canal (N versoes)**
+**Template por canal (N versões)**
 - Controle total
-- Mas manutencao multiplicada por 4
-- Facil dessincronizar conteudo
+- Mas manutenção multiplicada por 4
+- Fácil dessincronizar conteúdo
 
-**Template unico sem transformacao**
+**Template único sem transformação**
 - Simples
 - Mas SMS recebe HTML, push fica truncado errado
 
 **Template base + transformadores**
-- Um lugar pra manter conteudo
+- Um lugar pra manter conteúdo
 - Cada canal recebe formato apropriado
-- Override quando necessario (campanha especifica)
+- Override quando necessário (campanha específica)
 
-## Consequencias
+## Consequências
 
-- Novo tipo de notificacao = 1 template, funciona em 4 canais
-- Transformadores sao genericos, reutilizaveis
+- Novo tipo de notificação = 1 template, funciona em 4 canais
+- Transformadores são genéricos, reutilizáveis
 - Preview por canal no admin antes de enviar
 - QA testa uma vez, confia nos transformadores

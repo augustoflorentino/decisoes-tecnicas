@@ -1,68 +1,68 @@
-# TRD-0001: Integracao direta vs iPaaS
+# TRD-0001: Integração direta vs iPaaS
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao de arquitetura inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão de arquitetura inicial)
 
 ## Contexto
 
 Precisamos integrar com 3 ERPs: SAP, TOTVS, Sankhya. Cada um tem API diferente (REST, SOAP, arquivo).
 
-## Opcoes
+## Opções
 
-### A: Integracao direta (codigo pra cada ERP)
+### A: Integração direta (código pra cada ERP)
 
-- **Pros:** Controle total, sem custo de licenca, customizacao livre
-- **Contras:** Manutencao de N conectores, expertise em cada ERP
+- **Pros:** Controle total, sem custo de licença, customização livre
+- **Contras:** Manutenção de N conectores, expertise em cada ERP
 
 ### B: iPaaS (MuleSoft, Dell Boomi, etc)
 
-- **Pros:** Conectores prontos, interface visual, menos codigo
-- **Contras:** Custo alto ($$$/mes), vendor lock-in, limitacoes do low-code
+- **Pros:** Conectores prontos, interface visual, menos código
+- **Contras:** Custo alto ($$$/mês), vendor lock-in, limitações do low-code
 
 ### C: Plataforma open-source (Apache Camel, n8n)
 
-- **Pros:** Sem custo de licenca, padronizado, comunidade
+- **Pros:** Sem custo de licença, padronizado, comunidade
 - **Contras:** Curva de aprendizado, menos conectores prontos que comercial
 
-### D: Hibrido (core proprio + conectores padronizados)
+### D: Híbrido (core próprio + conectores padronizados)
 
-- **Pros:** Controle do core, conectores seguem padrao, extensivel
-- **Contras:** Esforco inicial de definir padrao
+- **Pros:** Controle do core, conectores seguem padrão, extensível
+- **Contras:** Esforço inicial de definir padrão
 
-## Analise
+## Análise
 
 iPaaS comercial:
-- MuleSoft: ~$50k/ano minimo
+- MuleSoft: ~$50k/ano mínimo
 - Boomi: ~$30k/ano
-- Conectores SAP prontos, mas customizacao limitada
+- Conectores SAP prontos, mas customização limitada
 
 Custo de desenvolver internamente:
 - ~3 meses pra base + primeiro conector
-- ~1 mes por conector adicional
+- ~1 mês por conector adicional
 
-Em 2 anos, custo interno e menor que iPaaS. Alem disso:
-- Logica de negocio especifica nao cabe em low-code
-- Debugging de iPaaS e caixa preta
-- Dependencia de vendor pra evolucoes
+Em 2 anos, custo interno é menor que iPaaS. Além disso:
+- Lógica de negócio específica não cabe em low-code
+- Debugging de iPaaS é caixa preta
+- Dependência de vendor pra evoluções
 
-## Decisao
+## Decisão
 
-**Plataforma propria** com arquitetura de conectores padronizada.
+**Plataforma própria** com arquitetura de conectores padronizada.
 
 Arquitetura:
 ```
 Core Engine
-  -> Connector Interface (padrao)
+  -> Connector Interface (padrão)
     -> SAP Connector
     -> TOTVS Connector
     -> Sankhya Connector
 ```
 
-Cada conector implementa interface padrao. Core cuida de fila, retry, transformacao, log.
+Cada conector implementa interface padrão. Core cuida de fila, retry, transformação, log.
 
 Novo ERP = novo conector seguindo interface.
 
 ## Riscos
 
-- Reinventar roda - mitigacao: escopo focado no que iPaaS nao resolve bem
-- Manter conectores atualizado quando ERP muda API - mitigacao: testes de contrato, alerta de breaking change
+- Reinventar roda - mitigação: escopo focado no que iPaaS não resolve bem
+- Manter conectores atualizado quando ERP muda API - mitigação: testes de contrato, alerta de breaking change

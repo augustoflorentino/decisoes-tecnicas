@@ -1,13 +1,13 @@
-# TRD-0001: OCR local vs servico externo
+# TRD-0001: OCR local vs serviço externo
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada no processamento)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada no processamento)
 
 ## Contexto
 
-Documentos escaneados precisam de OCR pra virar texto pesquisavel. Volume: ~1000 paginas/dia.
+Documentos escaneados precisam de OCR pra virar texto pesquisável. Volume: ~1000 páginas/dia.
 
-## Opcoes
+## Opções
 
 ### A: Tesseract (local, open source)
 
@@ -17,44 +17,44 @@ Documentos escaneados precisam de OCR pra virar texto pesquisavel. Volume: ~1000
 ### B: Google Vision API
 
 - **Pros:** Qualidade excelente, handwriting, tabelas
-- **Contras:** Custo por pagina ($1.50/1000 paginas), dados vao pra Google
+- **Contras:** Custo por página ($1.50/1000 páginas), dados vão pra Google
 
 ### C: AWS Textract
 
-- **Pros:** Qualidade boa, integracao AWS, extrai estrutura (tabelas, forms)
+- **Pros:** Qualidade boa, integração AWS, extrai estrutura (tabelas, forms)
 - **Contras:** Custo maior que Vision, vendor lock-in
 
 ### D: Azure Form Recognizer
 
-- **Pros:** Bom pra formularios estruturados
-- **Contras:** Custo, menos flexivel pra documentos livres
+- **Pros:** Bom pra formulários estruturados
+- **Contras:** Custo, menos flexível pra documentos livres
 
-## Analise
+## Análise
 
 Tipos de documento:
 - 70%: notas fiscais, contratos (texto impresso limpo)
-- 20%: documentos escaneados (qualidade variavel)
-- 10%: formularios preenchidos a mao
+- 20%: documentos escaneados (qualidade variável)
+- 10%: formulários preenchidos a mão
 
 Tesseract resolve 70% bem. Os 30% restantes precisam de qualidade melhor.
 
-Custo Google Vision: 1000 paginas/dia = 30k/mes = $45/mes.
-Custo Tesseract: infra de GPU = ~$100/mes.
+Custo Google Vision: 1000 páginas/dia = 30k/mês = $45/mês.
+Custo Tesseract: infra de GPU = ~$100/mês.
 
-Hibrido possivel: Tesseract primeiro, se confianca baixa manda pra Vision.
+Híbrido possível: Tesseract primeiro, se confiança baixa manda pra Vision.
 
-## Decisao
+## Decisão
 
-**Tesseract local como padrao**, Google Vision como fallback.
+**Tesseract local como padrão**, Google Vision como fallback.
 
 Fluxo:
 1. OCR com Tesseract
-2. Se confianca media < 70%, envia pra Google Vision
-3. Resultado com maior confianca e usado
+2. Se confiança média < 70%, envia pra Google Vision
+3. Resultado com maior confiança é usado
 
-Documentos sensiveis: flag pra nunca mandar pra externo (usa so Tesseract).
+Documentos sensíveis: flag pra nunca mandar pra externo (usa só Tesseract).
 
 ## Riscos
 
-- Qualidade insuficiente em casos edge - mitigacao: fallback pra Vision, review manual
-- Custo de GPU - mitigacao: batch processing fora de horario de pico
+- Qualidade insuficiente em casos edge - mitigação: fallback pra Vision, review manual
+- Custo de GPU - mitigação: batch processing fora de horário de pico

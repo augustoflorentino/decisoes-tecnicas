@@ -1,52 +1,52 @@
-# ADR-0001: Separacao de bancos por criticidade de dados
+# ADR-0001: Separação de bancos por criticidade de dados
 
 - **Status:** Aceita
 - **Tags:** banco, infraestrutura, backup
-- **Trade-off:** [TRD-0001 - Microservicos com banco compartilhado](TRD-0001-banco-compartilhado.md)
+- **Trade-off:** [TRD-0001 - Microsserviços com banco compartilhado](TRD-0001-banco-compartilhado.md)
 
 ## Contexto
 
-Sistema vai armazenar dois tipos de dados com caracteristicas bem diferentes:
+Sistema vai armazenar dois tipos de dados com características bem diferentes:
 
-1. **Dados core:** usuarios, configuracoes, campanhas, instancias WhatsApp - criticos, nao recuperaveis
-2. **Dados de mensagens:** historico de conversas, logs - volume alto, mas recuperaveis via sync com Evolution API
+1. **Dados core:** usuários, configurações, campanhas, instâncias WhatsApp - críticos, não recuperáveis
+2. **Dados de mensagens:** histórico de conversas, logs - volume alto, mas recuperáveis via sync com Evolution API
 
-Tratar os dois igual significa backup caro e desnecessario pra dados que podem ser resincronizados.
+Tratar os dois igual significa backup caro e desnecessário pra dados que podem ser resincronizados.
 
-## Decisao
+## Decisão
 
 Dois bancos PostgreSQL separados fisicamente.
 
 **Banco principal:**
-- Usuarios, permissoes, configuracoes, campanhas, contatos
-- Backup diario completo + WAL archiving
+- Usuários, permissões, configurações, campanhas, contatos
+- Backup diário completo + WAL archiving
 - RTO: 1 hora
 
 **Banco de mensagens:**
-- Historico de conversas, contexto de chatbot, logs
-- Sem backup (dados recuperaveis via Evolution API)
-- Se perder, resync automatico
+- Histórico de conversas, contexto de chatbot, logs
+- Sem backup (dados recuperáveis via Evolution API)
+- Se perder, resync automático
 
 ## Justificativa
 
-**Banco unico com backup seletivo**
-- Postgres nao suporta backup parcial de forma simples
-- Teria que fazer dump de tabelas especificas
+**Banco único com backup seletivo**
+- Postgres não suporta backup parcial de forma simples
+- Teria que fazer dump de tabelas específicas
 - Complexidade de restore aumenta
 
-**Banco unico sem backup de mensagens via exclusao**
+**Banco único sem backup de mensagens via exclusão**
 - Risco de excluir tabela errada
 - Schema fica confuso (algumas tabelas "especiais")
-- Nao resolve o problema de performance
+- Não resolve o problema de performance
 
 **Dois bancos separados**
-- Politica de backup clara por instancia
-- Queries de mensagens nao competem com core
-- Restore do principal nao precisa trazer terabytes de mensagens
+- Política de backup clara por instância
+- Queries de mensagens não competem com core
+- Restore do principal não precisa trazer terabytes de mensagens
 
-## Consequencias
+## Consequências
 
-- Custo de infra levemente maior (duas instancias)
+- Custo de infra levemente maior (duas instâncias)
 - Prisma precisa de dois clients separados
-- Joins entre bancos nao sao possiveis (design intencional)
-- Connection string diferente por servico
+- Joins entre bancos não são possíveis (design intencional)
+- Connection string diferente por serviço

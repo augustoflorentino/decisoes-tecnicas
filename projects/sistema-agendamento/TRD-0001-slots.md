@@ -1,77 +1,77 @@
-# TRD-0001: Slots fixos vs horarios flexiveis
+# TRD-0001: Slots fixos vs horários flexíveis
 
-- **Status:** Concluida
+- **Status:** Concluída
 - **ADR resultante:** [ADR-0001 - Lock otimista para conflitos](ADR-0001-conflito-horario.md)
 
 ## Contexto
 
-Como representar disponibilidade de horarios?
+Como representar disponibilidade de horários?
 
 Exemplo: profissional atende das 8h as 18h. Consulta dura 30min.
 
-## Opcoes
+## Opções
 
-### A: Slots fixos (grade de horarios)
+### A: Slots fixos (grade de horários)
 
 ```
-08:00 - disponivel
-08:30 - disponivel
+08:00 - disponível
+08:30 - disponível
 09:00 - ocupado
 09:30 - ocupado
 ...
 ```
 
-- **Pros:** UI simples (seleciona slot), conflito impossivel por design
-- **Contras:** Inflexivel (e se consulta dura 45min?), desperdicio de slots
+- **Pros:** UI simples (seleciona slot), conflito impossível por design
+- **Contras:** Inflexível (e se consulta dura 45min?), desperdício de slots
 
-### B: Horarios flexiveis (inicio + duracao)
+### B: Horários flexíveis (início + duração)
 
 ```
-Agendamento: inicio=09:15, duracao=45min
+Agendamento: início=09:15, duração=45min
 Disponibilidade: intervalo livre entre agendamentos
 ```
 
-- **Pros:** Flexivel, otimiza ocupacao, duracao variavel
-- **Contras:** Calculo de disponibilidade mais complexo, fragmentacao
+- **Pros:** Flexível, otimiza ocupação, duração variável
+- **Contras:** Cálculo de disponibilidade mais complexo, fragmentação
 
-### C: Hibrido (slots com merge)
+### C: Híbrido (slots com merge)
 
-Slots de 15min como unidade minima. Agendamento ocupa N slots consecutivos.
+Slots de 15min como unidade mínima. Agendamento ocupa N slots consecutivos.
 
 - **Pros:** Flexibilidade com estrutura
-- **Contras:** Ainda tem limitacao de granularidade
+- **Contras:** Ainda tem limitação de granularidade
 
-## Analise
+## Análise
 
-Caso real: clinica de estetica
+Caso real: clínica de estética
 - Procedimento A: 30 minutos
 - Procedimento B: 1 hora
 - Procedimento C: 2 horas
 
 Slots fixos de 30min:
 - Procedimento C ocupa 4 slots
-- Se alguem agendou 08:30-09:00, proximo slot de 2h so as 09:00
-- Fragmentacao: 08:00-08:30 fica vazio
+- Se alguém agendou 08:30-09:00, próximo slot de 2h só às 09:00
+- Fragmentação: 08:00-08:30 fica vazio
 
-Horarios flexiveis:
-- Procedimento de 2h pode comecar 08:00
-- Proximo pode comecar 10:00
-- Sem fragmentacao forcada
+Horários flexíveis:
+- Procedimento de 2h pode começar 08:00
+- Próximo pode começar 10:00
+- Sem fragmentação forçada
 
-## Decisao
+## Decisão
 
-**Horarios flexiveis** com granularidade minima de 15 minutos.
+**Horários flexíveis** com granularidade mínima de 15 minutos.
 
 - Agendamento tem start_time e end_time
 - Disponibilidade calculada como gaps entre agendamentos
-- UI mostra horarios possiveis dado duracao do servico
+- UI mostra horários possíveis dado duração do serviço
 
 Query de disponibilidade:
 ```sql
--- acha gaps entre agendamentos onde cabe duracao solicitada
+-- acha gaps entre agendamentos onde cabe duração solicitada
 ```
 
 ## Riscos
 
-- Query de disponibilidade mais lenta - mitigacao: indice otimizado, cache de slots disponiveis
-- UI mais complexa - mitigacao: API retorna horarios sugeridos, nao gaps raw
+- Query de disponibilidade mais lenta - mitigação: índice otimizado, cache de slots disponíveis
+- UI mais complexa - mitigação: API retorna horários sugeridos, não gaps raw

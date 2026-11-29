@@ -1,17 +1,17 @@
-# TRD-0002: Agregacoes pre-computadas vs query-time
+# TRD-0002: Agregações pré-computadas vs query-time
 
-- **Status:** Concluida
-- **ADR resultante:** [ADR-0002 - Agregacoes pre-computadas em janelas fixas](ADR-0002-agregacoes.md)
+- **Status:** Concluída
+- **ADR resultante:** [ADR-0002 - Agregações pré-computadas em janelas fixas](ADR-0002-agregacoes.md)
 
 ## Contexto
 
-Dashboard de analytics mostra metricas agregadas. Usuario seleciona periodo e dimensoes.
+Dashboard de analytics mostra métricas agregadas. Usuário seleciona período e dimensões.
 
-Exemplo: "Usuarios ativos por dia, ultimos 30 dias, filtrado por plano=premium"
+Exemplo: "Usuários ativos por dia, últimos 30 dias, filtrado por plano=premium"
 
-Questao: computar na hora da query ou pre-computar?
+Questão: computar na hora da query ou pré-computar?
 
-## Opcoes
+## Opções
 
 ### A: Query-time puro
 
@@ -23,54 +23,54 @@ GROUP BY toDate(timestamp)
 ```
 
 - **Pros:** Flexibilidade total, qualquer filtro funciona, dados sempre atualizados
-- **Contras:** Lento com volume alto, custo de CPU, experiencia ruim
+- **Contras:** Lento com volume alto, custo de CPU, experiência ruim
 
-### B: Pre-agregacao total (cubo OLAP)
+### B: Pré-agregação total (cubo OLAP)
 
-Pre-computa todas as combinacoes de dimensoes.
+Pré-computa todas as combinações de dimensões.
 
-- **Pros:** Queries instantaneas, qualquer corte
-- **Contras:** Explosao combinatoria de dimensoes, storage massivo, complexidade
+- **Pros:** Queries instantâneas, qualquer corte
+- **Contras:** Explosão combinatória de dimensões, storage massivo, complexidade
 
-### C: Pre-agregacao seletiva (materialized views)
+### C: Pré-agregação seletiva (materialized views)
 
-Pre-computa apenas agregacoes mais usadas.
+Pré-computa apenas agregações mais usadas.
 
-- **Pros:** Queries comuns sao rapidas, storage controlado
-- **Contras:** Queries fora do padrao sao lentas, manutencao das views
+- **Pros:** Queries comuns são rápidas, storage controlado
+- **Contras:** Queries fora do padrão são lentas, manutenção das views
 
 ### D: Cache de resultados
 
 Cacheia resultado de queries frequentes.
 
-- **Pros:** Simples, queries repetidas sao instantaneas
-- **Contras:** Cache miss e lento, invalidacao complexa, parametros diferentes = miss
+- **Pros:** Simples, queries repetidas são instantâneas
+- **Contras:** Cache miss é lento, invalidação complexa, parâmetros diferentes = miss
 
-## Analise
+## Análise
 
 Mapeamento de uso real:
-- 85% das queries: ultimos 7/30 dias, agregado por dia/hora, 3-4 dimensoes conhecidas
-- 10% das queries: periodos custom, mesmas dimensoes
-- 5% das queries: exploratorio (qualquer coisa)
+- 85% das queries: últimos 7/30 dias, agregado por dia/hora, 3-4 dimensões conhecidas
+- 10% das queries: períodos custom, mesmas dimensões
+- 5% das queries: exploratório (qualquer coisa)
 
-Pre-agregar pra 85% resolve a maioria. Os 15% restantes podem ser lentos.
+Pré-agregar pra 85% resolve a maioria. Os 15% restantes podem ser lentos.
 
-Cubo OLAP com 10 dimensoes de 100 valores cada = 100^10 combinacoes = inviavel.
+Cubo OLAP com 10 dimensões de 100 valores cada = 100^10 combinações = inviável.
 
 Materialized views pra top 10 queries cobre 85% do uso.
 
-## Decisao
+## Decisão
 
-**Pre-agregacao seletiva** via materialized views.
+**Pré-agregação seletiva** via materialized views.
 
 Views criadas:
-- events_by_day: count, usuarios unicos por dia/tenant/event_type
-- events_by_hour: mesmo, por hora (ultimos 30 dias)
-- conversions_by_source: funil por fonte de trafego
+- events_by_day: count, usuários únicos por dia/tenant/event_type
+- events_by_hour: mesmo, por hora (últimos 30 dias)
+- conversions_by_source: funil por fonte de tráfego
 
-Queries exploratórias vao na tabela raw com warning de latencia.
+Queries exploratórias vão na tabela raw com warning de latência.
 
 ## Riscos
 
-- Dimensao nova popular nao tem view - mitigacao: monitorar queries lentas, criar view sob demanda
-- View desatualizada - mitigacao: materialized view e real-time no ClickHouse
+- Dimensão nova popular não tem view - mitigação: monitorar queries lentas, criar view sob demanda
+- View desatualizada - mitigação: materialized view é real-time no ClickHouse

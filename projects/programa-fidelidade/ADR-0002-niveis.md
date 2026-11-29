@@ -1,28 +1,28 @@
-# ADR-0002: Niveis calculados vs armazenados
+# ADR-0002: Níveis calculados vs armazenados
 
 - **Status:** Aceita
-- **Tags:** niveis, gamificacao, cache
+- **Tags:** níveis, gamificação, cache
 
 ## Contexto
 
-Programa tem niveis: Bronze, Prata, Ouro, Diamante. Nivel determina beneficios (multiplicador de pontos, acesso exclusivo).
+Programa tem níveis: Bronze, Prata, Ouro, Diamante. Nível determina benefícios (multiplicador de pontos, acesso exclusivo).
 
-Nivel baseado em:
-- Pontos acumulados nos ultimos 12 meses
-- Ou valor gasto nos ultimos 12 meses
+Nível baseado em:
+- Pontos acumulados nos últimos 12 meses
+- Ou valor gasto nos últimos 12 meses
 
-Como determinar nivel do cliente?
+Como determinar nível do cliente?
 
-## Decisao
+## Decisão
 
-Nivel armazenado com recalculo periodico.
+Nível armazenado com recálculo periódico.
 
 ```sql
 customer_tiers (
   customer_id UUID,
   current_tier TEXT,
-  qualifying_points BIGINT,  -- pontos que contam pro nivel
-  tier_expires_at DATE,      -- quando nivel expira se nao renovar
+  qualifying_points BIGINT,  -- pontos que contam pro nível
+  tier_expires_at DATE,      -- quando nível expira se não renovar
   last_evaluated_at TIMESTAMPTZ
 )
 
@@ -34,35 +34,35 @@ tier_rules (
 )
 ```
 
-Recalculo:
+Recálculo:
 - Job noturno avalia todos os clientes
-- Cliente com atividade recente: recalculo imediato
-- Nivel so sobe imediatamente, descida espera fim do periodo
+- Cliente com atividade recente: recálculo imediato
+- Nível só sobe imediatamente, descida espera fim do período
 
 ## Justificativa
 
-**Calculo em tempo real**
+**Cálculo em tempo real**
 - Sempre atualizado
-- Mas query pesada (soma 12 meses de transacoes)
-- Latencia em toda requisicao
+- Mas query pesada (soma 12 meses de transações)
+- Latência em toda requisição
 
-**Nivel fixo (nunca muda)**
+**Nível fixo (nunca muda)**
 - Simples
 - Mas cliente perde incentivo de subir
-- Nao reflete comportamento recente
+- Não reflete comportamento recente
 
-**Armazenado com recalculo periodico**
-- Leitura instantanea (campo no banco)
-- Atualizacao controlada
-- Regra de "protecao" (nivel so cai no fim do periodo)
+**Armazenado com recálculo periódico**
+- Leitura instantânea (campo no banco)
+- Atualização controlada
+- Regra de "proteção" (nível só cai no fim do período)
 
-Trade-off: nivel pode estar 1 dia desatualizado. Aceitavel porque:
-- Subida e instantanea (webhook de compra dispara recalculo)
-- Descida tem periodo de graca (nao surpreende cliente)
+Trade-off: nível pode estar 1 dia desatualizado. Aceitável porque:
+- Subida é instantânea (webhook de compra dispara recálculo)
+- Descida tem período de graça (não surpreende cliente)
 
-## Consequencias
+## Consequências
 
-- Dashboard mostra nivel sem consulta pesada
+- Dashboard mostra nível sem consulta pesada
 - Cliente que atinge threshold sobe na hora
-- Cliente inativo so desce no fim do ano
-- Comunicacao antecipada: "faltam X pontos pra manter Ouro"
+- Cliente inativo só desce no fim do ano
+- Comunicação antecipada: "faltam X pontos pra manter Ouro"

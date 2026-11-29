@@ -5,21 +5,21 @@
 
 ## Contexto
 
-Contrato precisa de revisao. Usuario faz upload de versao atualizada. Sistema precisa:
-- Manter versao anterior acessivel
+Contrato precisa de revisão. Usuário faz upload de versão atualizada. Sistema precisa:
+- Manter versão anterior acessível
 - Saber quem alterou quando
-- Garantir que versao antiga nao foi modificada
+- Garantir que versão antiga não foi modificada
 
-Requisito legal: documento assinado nao pode ser alterado.
+Requisito legal: documento assinado não pode ser alterado.
 
-## Decisao
+## Decisão
 
-Documentos sao imutaveis. Nova versao cria novo registro linkado ao anterior.
+Documentos são imutáveis. Nova versão cria novo registro linkado ao anterior.
 
 ```sql
 documents (
   id UUID,
-  parent_id UUID,     -- versao anterior (null se primeira)
+  parent_id UUID,     -- versão anterior (null se primeira)
   version INT,        -- 1, 2, 3...
   storage_key TEXT,
   checksum TEXT,
@@ -29,10 +29,10 @@ documents (
 ```
 
 Regras:
-- Upload de nova versao: cria novo documento com parent_id = documento atual, is_latest = true no novo, false no antigo
-- Documento assinado: flag locked = true, nova versao bloqueada
-- Acesso a versao especifica: por document_id
-- Acesso a "ultima versao": WHERE parent chain, is_latest = true
+- Upload de nova versão: cria novo documento com parent_id = documento atual, is_latest = true no novo, false no antigo
+- Documento assinado: flag locked = true, nova versão bloqueada
+- Acesso a versão específica: por document_id
+- Acesso a "última versão": WHERE parent chain, is_latest = true
 
 Checksum calculado no upload. Verificado em cada download.
 
@@ -40,23 +40,23 @@ Checksum calculado no upload. Verificado em cada download.
 
 **Overwrite (substitui arquivo)**
 - Simples
-- Mas perde historico
-- Nao cumpre requisito legal
+- Mas perde histórico
+- Não cumpre requisito legal
 
 **Versionamento no storage (S3 versioning)**
 - Storage cuida
 - Mas metadata no banco desconectado
-- Dificil saber quem fez qual versao
+- Difícil saber quem fez qual versão
 
-**Registro por versao (imutavel)**
-- Historico completo no banco
+**Registro por versão (imutável)**
+- Histórico completo no banco
 - Auditoria trivial
-- Integridade verificavel (checksum)
+- Integridade verificável (checksum)
 
-## Consequencias
+## Consequências
 
-- Timeline de versoes visivel na UI
-- Qualquer versao pode ser baixada
-- Impossivel alterar documento ja assinado
-- Comparacao entre versoes possivel (diff de texto extraido)
-- Storage cresce com versoes (aceitavel, documentos sao permanentes)
+- Timeline de versões visível na UI
+- Qualquer versão pode ser baixada
+- Impossível alterar documento já assinado
+- Comparação entre versões possível (diff de texto extraído)
+- Storage cresce com versões (aceitável, documentos são permanentes)

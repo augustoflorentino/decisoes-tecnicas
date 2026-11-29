@@ -1,64 +1,64 @@
 # TRD-0001: Go vs Node para API de pagamentos
 
-- **Status:** Concluida
-- **ADR resultante:** Nenhum (decisao incorporada na stack inicial)
+- **Status:** Concluída
+- **ADR resultante:** Nenhum (decisão incorporada na stack inicial)
 
 ## Contexto
 
 API de pagamentos precisa de:
-- Latencia baixa (cada ms conta na experiencia de checkout)
-- Alta concorrencia (picos de Black Friday)
+- Latência baixa (cada ms conta na experiência de checkout)
+- Alta concorrência (picos de Black Friday)
 - Confiabilidade extrema (dinheiro envolvido)
-- Integracao com multiplos adquirentes (HTTP clients)
+- Integração com múltiplos adquirentes (HTTP clients)
 
-## Opcoes
+## Opções
 
 ### A: Node.js (NestJS)
 
-- **Pros:** Ecossistema rico, async nativo, mesmo stack do backoffice, contratacao facil
-- **Contras:** Single-threaded (CPU-bound trava), GC pode causar picos de latencia, tipagem runtime
+- **Pros:** Ecossistema rico, async nativo, mesmo stack do backoffice, contratação fácil
+- **Contras:** Single-threaded (CPU-bound trava), GC pode causar picos de latência, tipagem runtime
 
 ### B: Go
 
-- **Pros:** Compilado, goroutines pra concorrencia, latencia previsivel, binario estatico
-- **Contras:** Ecossistema menor, menos bibliotecas prontas, contratacao mais dificil
+- **Pros:** Compilado, goroutines pra concorrência, latência previsível, binário estático
+- **Contras:** Ecossistema menor, menos bibliotecas prontas, contratação mais difícil
 
 ### C: Java (Spring)
 
 - **Pros:** Ecossistema enterprise, bibliotecas de pagamento maduras, JVM otimizada
-- **Contras:** Memoria alta, cold start lento, verboso
+- **Contras:** Memória alta, cold start lento, verboso
 
 ### D: Rust
 
-- **Pros:** Performance maxima, memory safety, zero-cost abstractions
-- **Contras:** Curva de aprendizado ingreme, tempo de desenvolvimento maior
+- **Pros:** Performance máxima, memory safety, zero-cost abstractions
+- **Contras:** Curva de aprendizado íngreme, tempo de desenvolvimento maior
 
-## Analise
+## Análise
 
 Benchmark com carga simulada (10k req/s):
 
-| Metrica | Node | Go | Java | Rust |
+| Métrica | Node | Go | Java | Rust |
 |---------|------|-----|------|------|
 | p50 | 12ms | 3ms | 8ms | 2ms |
 | p99 | 85ms | 15ms | 45ms | 12ms |
-| Memoria | 512MB | 64MB | 1.2GB | 32MB |
+| Memória | 512MB | 64MB | 1.2GB | 32MB |
 | Cold start | 2s | 50ms | 8s | 30ms |
 
-Node tem picos de p99 por causa do GC. Inaceitavel pra pagamentos.
+Node tem picos de p99 por causa do GC. Inaceitável pra pagamentos.
 
 Rust tem melhor performance mas tempo de desenvolvimento estimado 2x maior.
 
 Go equilibra performance e produtividade.
 
-## Decisao
+## Decisão
 
 **Go para API de pagamentos**, NestJS para backoffice.
 
-Backoffice e interno, latencia menos critica, pode usar mesma stack de outros projetos.
+Backoffice é interno, latência menos crítica, pode usar mesma stack de outros projetos.
 
-API de pagamentos e critica, justifica linguagem otimizada.
+API de pagamentos é crítica, justifica linguagem otimizada.
 
 ## Riscos
 
-- Duas stacks pra manter - mitigacao: backoffice e CRUD simples, Go so na API critica
-- Pool de devs Go menor - mitigacao: API bem definida, pouca mudanca apos estabilizar
+- Duas stacks pra manter - mitigação: backoffice é CRUD simples, Go só na API crítica
+- Pool de devs Go menor - mitigação: API bem definida, pouca mudança após estabilizar

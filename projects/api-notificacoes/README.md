@@ -1,6 +1,6 @@
-# API Notificacoes
+# API Notificações
 
-Servico centralizado de notificacoes para multiplos produtos. Unifica envio de email, SMS, push e WhatsApp.
+Serviço centralizado de notificações para múltiplos produtos. Unifica envio de email, SMS, push e WhatsApp.
 
 ## Stack
 
@@ -16,9 +16,9 @@ Servico centralizado de notificacoes para multiplos produtos. Unifica envio de e
 
 - [ADR-0001 - Fila por canal com prioridade](ADR-0001-fila-por-canal.md)
 - [ADR-0002 - Template engine com fallback por canal](ADR-0002-templates.md)
-- [ADR-0003 - Deduplicacao de notificacoes por janela](ADR-0003-deduplicacao.md)
+- [ADR-0003 - Deduplicação de notificações por janela](ADR-0003-deduplicacao.md)
 
 ## Trade-offs
 
-- [TRD-0001 - Providers proprios vs servico unificado](TRD-0001-unificacao.md)
+- [TRD-0001 - Providers próprios vs serviço unificado](TRD-0001-unificacao.md)
 - [TRD-0002 - Retry por canal vs retry global](TRD-0002-retry.md)
