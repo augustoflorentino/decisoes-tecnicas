@@ -4,7 +4,7 @@ message: >-
   Se você usar este trabalho e quiser citá-lo,
   pode usar os metadados deste arquivo.
 type: software
-version: 1.0.0
+version: 1.1.0
 date-released: '2026-11-29'
 license: CC-BY-4.0
 authors:
@@ -15,8 +15,8 @@ authors:
     orcid: 'https://orcid.org/0009-0000-4966-9299'
 repository-code: 'https://github.com/augustoflorentino/decisoes-tecnicas/'
 abstract: >-
-  Registro do porquê das decisões de arquitetura de dez sistemas em
-  produção: 35 ADRs e 25 análises de trade-off.
+  Registro do porquê das decisões de arquitetura de nove sistemas em
+  produção: 31 ADRs e 22 análises de trade-off.
 references:
   - type: software
     title: Architecture Decision Record (ADR)

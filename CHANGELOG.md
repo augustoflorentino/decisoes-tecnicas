@@ -4,6 +4,12 @@ As mudanças relevantes deste repositório ficam registradas aqui. O formato seg
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+### Removed
+
+- Sistema crm-whatsapp, com 4 ADRs e 3 análises de trade-off.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
@@ -19,5 +25,6 @@ As mudanças relevantes deste repositório ficam registradas aqui. O formato seg
 - Blocos de código com linguagem declarada e alternativas das justificativas como subtítulos.
 - README reescrito com guia de leitura, tabela dos sistemas e decisões para começar.
 
-[Unreleased]: https://github.com/augustoflorentino/decisoes-tecnicas/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/augustoflorentino/decisoes-tecnicas/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/augustoflorentino/decisoes-tecnicas/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/augustoflorentino/decisoes-tecnicas/releases/tag/v1.0.0

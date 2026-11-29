@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/faixa-escura.svg">
-  <img alt="Decisões técnicas: o porquê das decisões de arquitetura de dez sistemas em produção" src="docs/imagens/faixa-clara.svg">
+  <img alt="Decisões técnicas: o porquê das decisões de arquitetura de nove sistemas em produção" src="docs/imagens/faixa-clara.svg">
 </picture>
 
 [![Conferência](https://github.com/augustoflorentino/decisoes-tecnicas/actions/workflows/conferencia.yml/badge.svg)](https://github.com/augustoflorentino/decisoes-tecnicas/actions/workflows/conferencia.yml)
@@ -8,7 +8,7 @@
 
 [Como ler](#como-ler) · [Sistemas](#sistemas) · [Por onde começar](#por-onde-começar) · [Modelos](templates/)
 
-**Registro do porquê das decisões de arquitetura de dez sistemas em produção: 35 ADRs e 25 análises de trade-off.**
+**Registro do porquê das decisões de arquitetura de nove sistemas em produção: 31 ADRs e 22 análises de trade-off.**
 
 > [!NOTE]
 > Os sistemas estão em produção. Por privacidade, os nomes deles são genéricos.
@@ -37,7 +37,6 @@ Uma análise que termina em decisão aponta para a ADR resultante. Cada sistema 
 | [analytics-eventos](projects/analytics-eventos/) | analytics de eventos para produtos SaaS | 4 | 3 |
 | [integracao-erp](projects/integracao-erp/) | conectores com SAP, TOTVS e Sankhya | 3 | 2 |
 | [programa-fidelidade](projects/programa-fidelidade/) | pontos, níveis e campanhas | 3 | 2 |
-| [crm-whatsapp](projects/crm-whatsapp/) | chatbot, disparador de campanhas e CRM de conversas | 4 | 3 |
 | [api-notificacoes](projects/api-notificacoes/) | envio centralizado por e-mail, SMS, push e WhatsApp | 3 | 2 |
 | [backoffice-saas](projects/backoffice-saas/) | backoffice reutilizável com CRUD dinâmico | 3 | 2 |
 | [sistema-agendamento](projects/sistema-agendamento/) | reservas para clínicas e prestadores | 3 | 2 |
