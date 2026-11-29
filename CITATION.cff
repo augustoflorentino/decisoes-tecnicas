@@ -4,6 +4,9 @@ message: >-
   Se você usar este trabalho e quiser citá-lo,
   pode usar os metadados deste arquivo.
 type: software
+version: 1.0.0
+date-released: '2026-11-29'
+license: CC-BY-4.0
 authors:
   - given-names: Augusto
     family-names: Florentino
@@ -12,7 +15,8 @@ authors:
     orcid: 'https://orcid.org/0009-0000-4966-9299'
 repository-code: 'https://github.com/augustoflorentino/decisoes-tecnicas/'
 abstract: >-
-  Registro de decisões técnicas e análises de trade-offs.
+  Registro do porquê das decisões de arquitetura de dez sistemas em
+  produção: 35 ADRs e 25 análises de trade-off.
 references:
   - type: software
     title: Architecture Decision Record (ADR)
