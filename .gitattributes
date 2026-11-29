@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.md linguist-detectable
+*.png binary
+/.github export-ignore
