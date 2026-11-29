@@ -5,32 +5,36 @@
 
 ## Contexto
 
-Precisa de fila pra operações async: notificações, processamento de imagem, emails. Volume estimado: ~10k jobs/dia no início, podendo chegar a 100k.
+Precisa de fila para operações async: notificações, processamento de imagem, emails. Volume estimado: ~10k jobs/dia no início, podendo chegar a 100k.
 
 Restrições:
+
 - Time pequeno, pouca experiência com infra complexa
-- Budget limitado pra serviços gerenciados
-- Redis já vai existir pro cache
+- Budget limitado para serviços gerenciados
+- Redis já vai existir para o cache
 
 ## Opções
 
 ### A: Bull + Redis
-- **Pros:** Já temos Redis, zero custo adicional, API simples, dashboard incluso
-- **Contras:** Redis não foi feito pra ser message broker, limites de escala
+
+- **Prós:** Já temos Redis, zero custo adicional, API simples, dashboard incluso
+- **Contras:** Redis não foi feito para ser message broker, limites de escala
 
 ### B: RabbitMQ
-- **Pros:** Feito pra isso, robusto, dead letter queues nativas, routing flexível
+
+- **Prós:** Feito para isso, robusto, dead letter queues nativas, routing flexível
 - **Contras:** Mais uma peça de infra, curva de aprendizado, custo de operação
 
 ### C: AWS SQS
-- **Pros:** Gerenciado, escala infinita, integração com Lambda
+
+- **Prós:** Gerenciado, escala infinita, integração com Lambda
 - **Contras:** Vendor lock-in, custo por request escala mal, latência maior
 
 ## Decisão
 
-**Opção A: Bull + Redis**
+### Opção A: Bull + Redis
 
-100k jobs/dia ainda tá dentro do que Redis aguenta. Complexidade baixa, time consegue operar. Se precisar migrar pra RabbitMQ no futuro, a abstração do Bull ajuda.
+100k jobs/dia ainda está dentro do que Redis aguenta. Complexidade baixa, time consegue operar. Se precisar migrar para RabbitMQ no futuro, a abstração do Bull ajuda.
 
 ## Riscos
 

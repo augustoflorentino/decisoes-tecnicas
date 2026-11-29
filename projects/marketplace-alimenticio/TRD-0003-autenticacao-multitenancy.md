@@ -10,22 +10,26 @@ Três tipos de usuário: vendedor, cliente, admin. Cada um acessa partes diferen
 Problema: como separar permissões sem complicar demais? Tem que ser seguro mas sem virar burocracia de enterprise.
 
 Restrições:
-- Time pequeno, não dá pra manter sistema complexo de permissões
+
+- Time pequeno, não dá para manter sistema complexo de permissões
 - Precisa funcionar em mobile (app futuro)
 - Vendedor pode ter funcionários com acesso limitado
 
 ## Opções
 
 ### A: JWT com roles no token
-- **Pros:** Stateless, fácil de validar, funciona bem com mobile, escala horizontal trivial
+
+- **Prós:** Stateless, fácil de validar, funciona bem com mobile, escala horizontal trivial
 - **Contras:** Revogação de token é complicada, token grande se tiver muita claim, refresh token precisa de cuidado
 
 ### B: Session tradicional (Redis)
-- **Pros:** Revogação instantânea, session data flexível, familiar
+
+- **Prós:** Revogação instantânea, session data flexível, familiar
 - **Contras:** Lookup no Redis em todo request, problema se Redis cair, CORS mais chato
 
 ### C: JWT + blacklist no Redis
-- **Pros:** Melhor dos dois mundos, revogação funciona, ainda é stateless pro caso comum
+
+- **Prós:** Melhor dos dois mundos, revogação funciona, ainda é stateless para o caso comum
 - **Contras:** Complexidade adicional, blacklist pode crescer, precisa limpar periodicamente
 
 ## Decisão
@@ -33,6 +37,7 @@ Restrições:
 **Opção A: JWT com roles no token**, aceitando as limitações.
 
 Token estruturado:
+
 ```json
 {
   "sub": "user_id",
@@ -55,7 +60,7 @@ Para casos críticos (vendedor demitido, conta comprometida), endpoint de logout
 
 ## Notas
 
-Guard no NestJS checa role + permissions. Decorator customizado pra simplificar:
+Guard no NestJS checa role + permissions. Decorator customizado para simplificar:
 
 ```typescript
 @RequiresRole('vendedor')

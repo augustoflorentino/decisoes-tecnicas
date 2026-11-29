@@ -9,6 +9,7 @@
 Dois clientes tentam agendar mesmo horário com mesmo profissional. Race condition clássica.
 
 Cenário:
+
 - Cliente A vê horário 14h disponível
 - Cliente B vê horário 14h disponível
 - Cliente A confirma 14h
@@ -31,9 +32,10 @@ WHERE NOT EXISTS (
 RETURNING id
 ```
 
-Se retornar 0 linhas, conflito detectado. Retorna erro pro cliente com horários alternativos.
+Se retornar 0 linhas, conflito detectado. Retorna erro para o cliente com horários alternativos.
 
-Índice parcial pra performance:
+Índice parcial para performance:
+
 ```sql
 CREATE INDEX idx_appointments_overlap
 ON appointments (professional_id, start_time, end_time)
@@ -42,15 +44,18 @@ WHERE status != 'cancelled'
 
 ## Justificativa
 
-**Lock pessimista (SELECT FOR UPDATE)**
+### Lock pessimista (SELECT FOR UPDATE)
+
 - Funciona, mas serializa todas as reservas do profissional
 - Latência alta em horário de pico
 
-**Lock no Redis antes de tentar**
+### Lock no Redis antes de tentar
+
 - Rápido, mas adiciona ponto de falha
 - Inconsistência se Redis e Postgres divergirem
 
-**Lock otimista com constraint**
+### Lock otimista com constraint
+
 - Banco garante consistência
 - Não serializa requests
 - Retry é barato (cliente escolhe outro horário)

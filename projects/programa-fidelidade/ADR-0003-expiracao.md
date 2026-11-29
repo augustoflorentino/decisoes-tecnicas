@@ -8,6 +8,7 @@
 Pontos precisam expirar (contabilidade, incentivo a uso). Regra comum: pontos expiram 12 meses após acúmulo.
 
 Problemas:
+
 - Cliente com 10k pontos perde tudo de uma vez
 - Suporte recebe reclamação "não sabia que ia expirar"
 - Cliente some por 13 meses, volta, pontos já foram
@@ -29,12 +30,14 @@ point_batches (
 ```
 
 Regras:
+
 - Pontos expiram 12 meses após acúmulo
 - Janela de graça: 30 dias após expiração
 - Durante graça: pontos não podem ser acumulados mas podem ser resgatados
 - Após graça: expiração definitiva
 
 Notificações:
+
 - 30 dias antes: "X pontos vão expirar"
 - 7 dias antes: "última chance"
 - No dia: "pontos em período de graça"
@@ -43,19 +46,22 @@ Consumo usa FIFO (pontos mais antigos primeiro).
 
 ## Justificativa
 
-**Expiração única (todos os pontos juntos)**
+### Expiração única (todos os pontos juntos)
+
 - Simples
 - Mas perda grande de uma vez
 - UX ruim
 
-**Sem expiração**
+### Sem expiração
+
 - Cliente feliz
 - Mas passivo contábil cresce indefinidamente
 - Sem incentivo a uso
 
-**Expiração por lote com graça**
+### Expiração por lote com graça
+
 - Perdas pequenas e graduais
-- Tempo pra reagir
+- Tempo para reagir
 - Ainda incentiva uso
 
 ## Consequências
@@ -63,4 +69,4 @@ Consumo usa FIFO (pontos mais antigos primeiro).
 - Cliente recebe avisos antecipados
 - Perda máxima = pontos de um mês (não todos)
 - Período de graça reduz reclamações
-- Relatório de pontos a expirar pra marketing (campanha de resgate)
+- Relatório de pontos a expirar para marketing (campanha de resgate)

@@ -13,7 +13,7 @@ Exemplo: profissional atende das 8h as 18h. Consulta dura 30min.
 
 ### A: Slots fixos (grade de horários)
 
-```
+```text
 08:00 - disponível
 08:30 - disponível
 09:00 - ocupado
@@ -21,39 +21,42 @@ Exemplo: profissional atende das 8h as 18h. Consulta dura 30min.
 ...
 ```
 
-- **Pros:** UI simples (seleciona slot), conflito impossível por design
+- **Prós:** UI simples (seleciona slot), conflito impossível por design
 - **Contras:** Inflexível (e se consulta dura 45min?), desperdício de slots
 
 ### B: Horários flexíveis (início + duração)
 
-```
+```text
 Agendamento: início=09:15, duração=45min
 Disponibilidade: intervalo livre entre agendamentos
 ```
 
-- **Pros:** Flexível, otimiza ocupação, duração variável
+- **Prós:** Flexível, otimiza ocupação, duração variável
 - **Contras:** Cálculo de disponibilidade mais complexo, fragmentação
 
 ### C: Híbrido (slots com merge)
 
 Slots de 15min como unidade mínima. Agendamento ocupa N slots consecutivos.
 
-- **Pros:** Flexibilidade com estrutura
+- **Prós:** Flexibilidade com estrutura
 - **Contras:** Ainda tem limitação de granularidade
 
 ## Análise
 
 Caso real: clínica de estética
+
 - Procedimento A: 30 minutos
 - Procedimento B: 1 hora
 - Procedimento C: 2 horas
 
 Slots fixos de 30min:
+
 - Procedimento C ocupa 4 slots
 - Se alguém agendou 08:30-09:00, próximo slot de 2h só às 09:00
 - Fragmentação: 08:00-08:30 fica vazio
 
 Horários flexíveis:
+
 - Procedimento de 2h pode começar 08:00
 - Próximo pode começar 10:00
 - Sem fragmentação forçada
@@ -67,6 +70,7 @@ Horários flexíveis:
 - UI mostra horários possíveis dado duração do serviço
 
 Query de disponibilidade:
+
 ```sql
 -- acha gaps entre agendamentos onde cabe duração solicitada
 ```

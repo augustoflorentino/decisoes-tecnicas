@@ -8,7 +8,7 @@
 
 Marketplace com produtos de estoque baixo (1-5 unidades por item tipicamente). Esperamos cenários onde múltiplos usuários tentam comprar o mesmo item simultaneamente.
 
-Risco principal: overselling. Usuário vê "1 disponível", clica comprar, e no momento do checkout já vendeu pra outro.
+Risco principal: overselling. Usuário vê "1 disponível", clica comprar, e no momento do checkout já vendeu para outro.
 
 Cenário projetado: promoções relâmpago com ~50 unidades e centenas de requests simultâneos.
 
@@ -17,6 +17,7 @@ Cenário projetado: promoções relâmpago com ~50 unidades e centenas de reques
 Lock otimista com versioning no banco + reserva temporária com TTL no Redis.
 
 Fluxo:
+
 1. Usuário adiciona ao carrinho → reserva no Redis (TTL 10min)
 2. Checkout → lock otimista no Postgres com version field
 3. Conflito → retry automático até 3x, depois falha graceful
@@ -25,22 +26,25 @@ Fluxo:
 
 Alternativas consideradas:
 
-**Lock pessimista (SELECT FOR UPDATE)**
+### Lock pessimista (SELECT FOR UPDATE)
+
 - Funciona, mas serializa todas as escritas
 - Latência sobe em pico
 - Descartado
 
-**Fila única por produto**
+### Fila única por produto
+
 - Garante ordem, mas complexidade alta
 - Precisa de infra adicional (particionamento por produto_id)
-- Overkill pro volume inicial
+- Overkill para o volume inicial
 
-**Lock otimista + reserva**
+### Lock otimista + reserva
+
 - Redis aguenta pico de leitura
 - Postgres só recebe writes que provavelmente vão passar
-- Retry transparente pro usuário
+- Retry transparente para o usuário
 
-Trade-off aceito: usuário pode perder o item se demorar mais de 10min no checkout. Ok pro contexto - produto tá quase vencendo, urgência faz sentido.
+Trade-off aceito: usuário pode perder o item se demorar mais de 10min no checkout. Ok para o contexto - o produto está quase vencendo, urgência faz sentido.
 
 ## Consequências
 

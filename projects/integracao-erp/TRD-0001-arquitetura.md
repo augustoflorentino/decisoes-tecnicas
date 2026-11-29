@@ -9,48 +9,52 @@ Precisamos integrar com 3 ERPs: SAP, TOTVS, Sankhya. Cada um tem API diferente (
 
 ## Opções
 
-### A: Integração direta (código pra cada ERP)
+### A: Integração direta (código para cada ERP)
 
-- **Pros:** Controle total, sem custo de licença, customização livre
+- **Prós:** Controle total, sem custo de licença, customização livre
 - **Contras:** Manutenção de N conectores, expertise em cada ERP
 
 ### B: iPaaS (MuleSoft, Dell Boomi, etc)
 
-- **Pros:** Conectores prontos, interface visual, menos código
+- **Prós:** Conectores prontos, interface visual, menos código
 - **Contras:** Custo alto ($$$/mês), vendor lock-in, limitações do low-code
 
 ### C: Plataforma open-source (Apache Camel, n8n)
 
-- **Pros:** Sem custo de licença, padronizado, comunidade
+- **Prós:** Sem custo de licença, padronizado, comunidade
 - **Contras:** Curva de aprendizado, menos conectores prontos que comercial
 
 ### D: Híbrido (core próprio + conectores padronizados)
 
-- **Pros:** Controle do core, conectores seguem padrão, extensível
+- **Prós:** Controle do core, conectores seguem padrão, extensível
 - **Contras:** Esforço inicial de definir padrão
 
 ## Análise
 
 iPaaS comercial:
+
 - MuleSoft: ~$50k/ano mínimo
 - Boomi: ~$30k/ano
 - Conectores SAP prontos, mas customização limitada
 
 Custo de desenvolver internamente:
-- ~3 meses pra base + primeiro conector
+
+- ~3 meses para base + primeiro conector
 - ~1 mês por conector adicional
 
 Em 2 anos, custo interno é menor que iPaaS. Além disso:
+
 - Lógica de negócio específica não cabe em low-code
 - Debugging de iPaaS é caixa preta
-- Dependência de vendor pra evoluções
+- Dependência de vendor para evoluções
 
 ## Decisão
 
 **Plataforma própria** com arquitetura de conectores padronizada.
 
 Arquitetura:
-```
+
+```text
 Core Engine
   -> Connector Interface (padrão)
     -> SAP Connector

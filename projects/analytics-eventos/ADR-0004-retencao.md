@@ -7,13 +7,13 @@
 
 Dados de analytics crescem indefinidamente. Storage custa dinheiro. Mas cliente quer ver histórico de anos atrás.
 
-Dilema: guardar tudo pra sempre (caro) ou deletar após X dias (perde histórico).
+Dilema: guardar tudo para sempre (caro) ou deletar após X dias (perde histórico).
 
 ## Decisão
 
 Retenção em camadas com downsampling progressivo.
 
-```
+```text
 Camada 1: Raw events
 - Retenção: 90 dias
 - Granularidade: evento individual
@@ -31,22 +31,26 @@ Camada 3: Agregado por dia
 ```
 
 Jobs noturnos:
+
 1. Agregar eventos > 90 dias em hourly, deletar raw
 2. Agregar hourly > 1 ano em daily, deletar hourly
 
 ## Justificativa
 
-**Retenção única (ex: 1 ano de tudo)**
+### Retenção única (ex: 1 ano de tudo)
+
 - Simples
 - Mas ou guarda demais (caro) ou de menos (perde histórico)
 - Não reflete valor dos dados (recente vale mais)
 
-**Compressão agressiva de dados antigos**
+### Compressão agressiva de dados antigos
+
 - Reduz storage
 - Mas não reduz volume de linhas
 - Queries antigas continuam lentas
 
-**Downsampling em camadas**
+### Downsampling em camadas
+
 - Storage otimizado por valor dos dados
 - Histórico longo disponível (agregado)
 - Queries sobre dados antigos são rápidas (menos linhas)

@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Produto perto de vencer precisa de desconto agressivo pra sair. Vendedor não quer ficar ajustando preço manualmente todo dia.
+Produto perto de vencer precisa de desconto agressivo para sair. Vendedor não quer ficar ajustando preço manualmente todo dia.
 
 Abordagem simples (tipo "30% off se falta < 7 dias") trata produtos com 7 dias e com 1 dia igual. Não faz sentido.
 
@@ -13,7 +13,7 @@ Abordagem simples (tipo "30% off se falta < 7 dias") trata produtos com 7 dias e
 
 Curva de desconto exponencial configurável por categoria.
 
-```
+```text
 desconto = base + (max - base) * (1 - dias_restantes/dias_limite)^fator
 
 Exemplo (categoria lacteos):
@@ -34,27 +34,30 @@ Vendedor pode sobrescrever com preço fixo se quiser. Preço dinâmico é sugest
 
 ## Justificativa
 
-**Desconto linear**
+### Desconto linear
+
 - Fácil de entender
-- Mas incentivo pra comprar cedo é fraco
+- Mas incentivo para comprar cedo é fraco
 - Produto encalha até o final
 
-**Faixas fixas (< 7 dias = 30%, < 3 dias = 50%)**
+### Faixas fixas (< 7 dias = 30%, < 3 dias = 50%)
+
 - Saltos bruscos de preço
-- Usuário espera cair pra próxima faixa
+- Usuário espera cair para próxima faixa
 - Gaming do sistema
 
-**Curva exponencial**
+### Curva exponencial
+
 - Desconto cresce gradualmente
 - Urgência aumenta conforme aproxima
 - Sem saltos, sem gaming
 - Configurável por categoria (perecíveis vs não-perecíveis)
 
-Trade-off: mais difícil de explicar pro vendedor. Dashboard mostra gráfico da curva pra ajudar.
+Trade-off: mais difícil de explicar para o vendedor. Dashboard mostra gráfico da curva para ajudar.
 
 ## Consequências
 
 - Vendedor configura uma vez e esquece
 - Menos produtos vencem sem vender
 - Suporte recebe menos ticket de "meu preço tá errado"
-- Job noturno recalcula preços (~3min pra 15k produtos)
+- Job noturno recalcula preços (~3min para 15k produtos)

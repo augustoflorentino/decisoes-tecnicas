@@ -5,10 +5,11 @@
 
 ## Contexto
 
-Nosso sistema e ERP usam estruturas diferentes pro mesmo conceito.
+Nosso sistema e ERP usam estruturas diferentes para o mesmo conceito.
 
 Exemplo - produto:
-```
+
+```text
 Nosso sistema:          ERP (SAP):
 {                       {
   "sku": "ABC-123",       "MATNR": "000000000ABC123",
@@ -19,6 +20,7 @@ Nosso sistema:          ERP (SAP):
 ```
 
 Problemas:
+
 - Nomes de campos diferentes
 - Formatos diferentes (preço em centavos vs reais)
 - Semântica diferente (active vs deletion flag invertido)
@@ -62,17 +64,20 @@ Engine aplica mapeamento nas duas direções.
 
 ## Justificativa
 
-**Código de transformação manual por entidade**
+### Código de transformação manual por entidade
+
 - Flexível
 - Mas duplicação, difícil manter
 - Mudança de mapeamento requer deploy
 
-**Mapeamento em banco (configuração)**
-- Sem deploy pra mudanças
+### Mapeamento em banco (configuração)
+
+- Sem deploy para mudanças
 - Mas transformações complexas não cabem em config
 - Debugging difícil
 
-**Mapeamento declarativo em código**
+### Mapeamento declarativo em código
+
 - Transformações tipadas, testáveis
 - Mapeamento é documentação
 - Reutiliza transformadores comuns

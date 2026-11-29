@@ -8,6 +8,7 @@
 Backoffice manipula dados sensíveis. Regulatório exige saber quem fez o que e quando. Investigação de incidente precisa de trilha completa.
 
 Requisitos:
+
 - Quem fez a ação (usuário, IP, sessão)
 - O que foi feito (operação, entidade, campos alterados)
 - Quando (timestamp preciso)
@@ -33,26 +34,30 @@ CREATE TABLE audit_log (
 )
 ```
 
-Tabela sem UPDATE ou DELETE. Partição por mês pra performance.
+Tabela sem UPDATE ou DELETE. Partição por mês para performance.
 
 Campos sensíveis mascarados no log:
+
 ```json
 {"password": {"old": "[REDACTED]", "new": "[REDACTED]"}}
 ```
 
 ## Justificativa
 
-**Log em arquivo**
+### Log em arquivo
+
 - Simples
 - Mas busca é difícil
 - Rotação pode perder dados
 
-**Trigger de banco**
+### Trigger de banco
+
 - Automático
 - Mas não captura contexto (quem, IP)
 - Performance impactada
 
-**Log explícito na aplicação**
+### Log explícito na aplicação
+
 - Controle total do que logar
 - Contexto completo disponível
 - Mascaramento de dados sensíveis
@@ -62,7 +67,7 @@ Trade-off: precisa lembrar de logar. Mitigado com decorator automático no CRUD 
 ## Consequências
 
 - Investigação de incidente: "quem alterou X?" respondido em segundos
-- Compliance: trilha completa pra auditores
+- Compliance: trilha completa para auditores
 - Decorator @Audited no controller gera log automático
 - Retenção de 5 anos (requisito legal)
-- Elasticsearch indexa pra busca full-text
+- Elasticsearch indexa para busca full-text

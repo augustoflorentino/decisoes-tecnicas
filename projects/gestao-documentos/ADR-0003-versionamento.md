@@ -6,6 +6,7 @@
 ## Contexto
 
 Contrato precisa de revisão. Usuário faz upload de versão atualizada. Sistema precisa:
+
 - Manter versão anterior acessível
 - Saber quem alterou quando
 - Garantir que versão antiga não foi modificada
@@ -29,6 +30,7 @@ documents (
 ```
 
 Regras:
+
 - Upload de nova versão: cria novo documento com parent_id = documento atual, is_latest = true no novo, false no antigo
 - Documento assinado: flag locked = true, nova versão bloqueada
 - Acesso a versão específica: por document_id
@@ -38,17 +40,20 @@ Checksum calculado no upload. Verificado em cada download.
 
 ## Justificativa
 
-**Overwrite (substitui arquivo)**
+### Overwrite (substitui arquivo)
+
 - Simples
 - Mas perde histórico
 - Não cumpre requisito legal
 
-**Versionamento no storage (S3 versioning)**
+### Versionamento no storage (S3 versioning)
+
 - Storage cuida
 - Mas metadata no banco desconectado
 - Difícil saber quem fez qual versão
 
-**Registro por versão (imutável)**
+### Registro por versão (imutável)
+
 - Histórico completo no banco
 - Auditoria trivial
 - Integridade verificável (checksum)

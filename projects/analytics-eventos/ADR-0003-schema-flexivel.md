@@ -12,7 +12,7 @@ Clientes enviam eventos com propriedades customizadas:
 {"event": "signup", "properties": {"source": "google", "campaign": "black-friday"}}
 ```
 
-Não dá pra prever quais propriedades cada cliente vai usar. Schema rígido quebra.
+Não dá para prever quais propriedades cada cliente vai usar. Schema rígido quebra.
 
 ## Decisão
 
@@ -37,26 +37,30 @@ Colunas materializadas são criadas sob demanda quando cliente usa muito uma pro
 
 ## Justificativa
 
-**Schema rígido (todas as colunas pré-definidas)**
+### Schema rígido (todas as colunas pré-definidas)
+
 - Performance ótima
 - Mas não suporta propriedades custom
 - Cada cliente novo requer migration
 
-**Tudo em JSON (schemaless)**
+### Tudo em JSON (schemaless)
+
 - Flexibilidade total
 - Mas queries em JSON são lentas
 - Sem type safety
 - Compressão ruim
 
-**Colunas dinâmicas do ClickHouse (Map type)**
+### Colunas dinâmicas do ClickHouse (Map type)
+
 - Flexibilidade boa
 - Mas Map não suporta todos os tipos
 - Performance inferior a colunas nativas
 
-**Híbrido: fixo + JSON + materialização**
+### Híbrido: fixo + JSON + materialização
+
 - Campos comuns são rápidos
 - Propriedades custom funcionam (mais lentas)
-- Promoção pra coluna nativa quando justifica
+- Promoção para coluna nativa quando justifica
 - Melhor dos mundos
 
 Trade-off: gestão de quais propriedades viram coluna. Processo manual baseado em métricas de uso.

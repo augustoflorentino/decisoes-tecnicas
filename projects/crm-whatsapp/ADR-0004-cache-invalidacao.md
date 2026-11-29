@@ -13,36 +13,41 @@ Cache óbvio, mas invalidação é o problema. Mensagem nova chega a qualquer mo
 
 Padrão cache-aside com invalidação explícita por evento.
 
-**Leitura:**
+### Leitura
+
 1. Busca no Redis
 2. Se existe, retorna
 3. Se não, busca no banco, salva no Redis com TTL, retorna
 
-**Invalidação:**
+### Invalidação
+
 Webhook service publica evento no Redis pub/sub quando mensagem chega. CRM service escuta e invalida cache da conversa específica.
 
-```
+```text
 Webhook -> Redis PUBLISH conversa:{id}:nova_msg
 CRM     -> Redis SUBSCRIBE conversa:*:nova_msg -> DEL cache:conversa:{id}
 ```
 
 ## Justificativa
 
-**Write-through (escreve no cache junto com banco)**
+### Write-through (escreve no cache junto com banco)
+
 - Webhook teria que conhecer estrutura do cache do CRM
 - Acoplamento entre serviços
 - Cache pode ficar inconsistente se lógica mudar
 
-**TTL curto sem invalidação**
-- Simples, mas usuário vê mensagem com delay
-- Inaceitável pra CRM de atendimento em tempo real
+### TTL curto sem invalidação
 
-**Cache-aside com invalidação por evento**
+- Simples, mas usuário vê mensagem com delay
+- Inaceitável para CRM de atendimento em tempo real
+
+### Cache-aside com invalidação por evento
+
 - Serviços desacoplados (webhook só publica evento genérico)
 - CRM decide o que invalidar
 - Consistência em < 50ms na prática
 
-Trade-off: complexidade de pub/sub. Redis já tá no stack, custo marginal.
+Trade-off: complexidade de pub/sub. Redis já está no stack, custo marginal.
 
 ## Consequências
 

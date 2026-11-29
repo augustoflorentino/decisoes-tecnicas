@@ -8,6 +8,7 @@
 Com que frequência sincronizar dados entre sistemas?
 
 Entidades:
+
 - Produtos: mudam pouco (~10 alterações/dia)
 - Estoque: muda muito (a cada venda)
 - Pedidos: criados constantemente
@@ -17,44 +18,46 @@ Entidades:
 
 ### A: Real-time (webhook/evento)
 
-- **Pros:** Dados sempre atualizados, latência mínima
+- **Prós:** Dados sempre atualizados, latência mínima
 - **Contras:** Carga constante, ERP pode não suportar webhook, complexidade
 
 ### B: Batch periódico (a cada X minutos)
 
-- **Pros:** Previsível, menos carga, funciona com qualquer ERP
+- **Prós:** Previsível, menos carga, funciona com qualquer ERP
 - **Contras:** Dados defasados entre syncs, pode perder alteração se falhar
 
-### C: Híbrido (real-time pra crítico, batch pra resto)
+### C: Híbrido (real-time para crítico, batch para resto)
 
-- **Pros:** Otimiza por caso de uso
-- **Contras:** Dois mecanismos pra manter
+- **Prós:** Otimiza por caso de uso
+- **Contras:** Dois mecanismos para manter
 
 ### D: Change Data Capture (CDC)
 
-- **Pros:** Captura tudo, sem polling, baixa latência
+- **Prós:** Captura tudo, sem polling, baixa latência
 - **Contras:** Precisa de acesso ao banco do ERP, invasivo, nem todo ERP permite
 
 ## Análise
 
 Requisitos reais:
+
 - Estoque: desatualização de 5min causa overselling
 - Produto: desatualização de 1 hora é aceitável
-- Pedido: deve ir pro ERP em < 1 minuto
+- Pedido: deve ir para o ERP em < 1 minuto
 - Financeiro: batch diário é suficiente (fechamento)
 
 ERPs:
+
 - SAP: suporta webhook (IDocs)
 - TOTVS: API REST com polling
 - Sankhya: arquivo batch
 
-Não dá pra ter estratégia única.
+Não dá para ter estratégia única.
 
 ## Decisão
 
-**Configuração por entidade e por ERP**
+### Configuração por entidade e por ERP
 
-```
+```json
 {
   "sap": {
     "products": {"mode": "batch", "interval": "1h"},
@@ -71,7 +74,7 @@ Não dá pra ter estratégia única.
 }
 ```
 
-Real-time quando ERP suporta e entidade é crítica. Batch pro resto.
+Real-time quando ERP suporta e entidade é crítica. Batch para o resto.
 
 ## Riscos
 

@@ -8,6 +8,7 @@
 Arquitetura de microsserviços, mas qual estratégia de banco?
 
 Restrições:
+
 - 6 serviços (Core, Chatbot, Disparador, CRM, Webhook, Sender)
 - Alguns serviços precisam de dados de outros (CRM precisa de contatos do Core)
 
@@ -15,39 +16,39 @@ Restrições:
 
 ### A: Banco por serviço (isolamento total)
 
-```
+```text
 Core     -> postgres_core
 Chatbot  -> postgres_chatbot
 CRM      -> postgres_crm
 ...
 ```
 
-- **Pros:** Isolamento completo, escala independente, schema próprio
-- **Contras:** Joins via API (lento), transações distribuídas, 6 instâncias pra manter
+- **Prós:** Isolamento completo, escala independente, schema próprio
+- **Contras:** Joins via API (lento), transações distribuídas, 6 instâncias para manter
 
 ### B: Banco único compartilhado
 
-```
+```text
 Todos -> postgres_principal
 ```
 
-- **Pros:** Joins nativos, transação ACID, uma instância
+- **Prós:** Joins nativos, transação ACID, uma instância
 - **Contras:** Schema vira bagunça, serviços acoplados no banco, migração coordenada
 
 ### C: Banco compartilhado por domínio
 
-```
+```text
 Core + CRM + Disparador -> postgres_principal (dados de negócio)
 Chatbot + Webhook + Sender -> postgres_mensagens (dados de conversa)
 ```
 
-- **Pros:** Agrupa por característica (criticidade, volume), menos instâncias
+- **Prós:** Agrupa por característica (criticidade, volume), menos instâncias
 - **Contras:** Ainda tem acoplamento dentro do grupo, migração coordenada por grupo
 
 ## Análise
 
 | Critério | A (por serviço) | B (único) | C (por domínio) |
-|----------|-----------------|-----------|-----------------|
+| ---------- | ----------------- | ----------- | ----------------- |
 | Complexidade de infra | Alta | Baixa | Média |
 | Transações | Sagas | ACID | ACID por grupo |
 | Performance de join | Ruim | Ótima | Boa |
@@ -58,9 +59,10 @@ Operar 6 bancos é overhead desnecessário. Banco único acopla demais. Opção 
 
 ## Decisão
 
-**Opção C: Banco compartilhado por domínio**
+### Opção C: Banco compartilhado por domínio
 
 Dois bancos:
+
 1. Principal: dados críticos de negócio
 2. Mensagens: alto volume, recuperável
 

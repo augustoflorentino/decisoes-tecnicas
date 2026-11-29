@@ -11,35 +11,40 @@ Sistema vai armazenar dois tipos de dados com características bem diferentes:
 1. **Dados core:** usuários, configurações, campanhas, instâncias WhatsApp - críticos, não recuperáveis
 2. **Dados de mensagens:** histórico de conversas, logs - volume alto, mas recuperáveis via sync com Evolution API
 
-Tratar os dois igual significa backup caro e desnecessário pra dados que podem ser resincronizados.
+Tratar os dois igual significa backup caro e desnecessário para dados que podem ser resincronizados.
 
 ## Decisão
 
 Dois bancos PostgreSQL separados fisicamente.
 
-**Banco principal:**
+### Banco principal
+
 - Usuários, permissões, configurações, campanhas, contatos
 - Backup diário completo + WAL archiving
 - RTO: 1 hora
 
-**Banco de mensagens:**
+### Banco de mensagens
+
 - Histórico de conversas, contexto de chatbot, logs
 - Sem backup (dados recuperáveis via Evolution API)
 - Se perder, resync automático
 
 ## Justificativa
 
-**Banco único com backup seletivo**
+### Banco único com backup seletivo
+
 - Postgres não suporta backup parcial de forma simples
 - Teria que fazer dump de tabelas específicas
 - Complexidade de restore aumenta
 
-**Banco único sem backup de mensagens via exclusão**
+### Banco único sem backup de mensagens via exclusão
+
 - Risco de excluir tabela errada
 - Schema fica confuso (algumas tabelas "especiais")
 - Não resolve o problema de performance
 
-**Dois bancos separados**
+### Dois bancos separados
+
 - Política de backup clara por instância
 - Queries de mensagens não competem com core
 - Restore do principal não precisa trazer terabytes de mensagens

@@ -27,7 +27,8 @@ documents (
 ```
 
 Organização no storage:
-```
+
+```text
 documents/
   {year}/
     {month}/
@@ -38,30 +39,34 @@ Acesso via presigned URLs com expiração curta (15 min).
 
 ## Justificativa
 
-**Arquivos no PostgreSQL (BYTEA)**
+### Arquivos no PostgreSQL (BYTEA)
+
 - Simples, transacional
 - Mas banco incha, backup pesado
-- Performance de leitura ruim pra arquivos grandes
+- Performance de leitura ruim para arquivos grandes
 
-**Filesystem local**
+### Filesystem local
+
 - Rápido, simples
 - Mas não escala horizontal
 - Backup complicado
 - Sem redundância
 
-**S3 (AWS)**
+### S3 (AWS)
+
 - Escala infinita, durabilidade alta
 - Mas custo de egress, vendor lock-in
-- Latência pra operações frequentes
+- Latência para operações frequentes
 
-**MinIO (self-hosted S3)**
+### MinIO (self-hosted S3)
+
 - API S3 compatível
 - Controle total, sem custo de egress
-- Pode migrar pra S3 real depois
+- Pode migrar para S3 real depois
 
 ## Consequências
 
-- Arquivos não passam pelo backend (presigned URL direto pro MinIO)
+- Arquivos não passam pelo backend (presigned URL direto para o MinIO)
 - Backup de arquivos separado do banco
 - Checksum garante integridade
-- Migração pra S3 é trocar endpoint
+- Migração para S3 é trocar endpoint

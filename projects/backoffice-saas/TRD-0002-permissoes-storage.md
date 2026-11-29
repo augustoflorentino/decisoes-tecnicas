@@ -6,6 +6,7 @@
 ## Contexto
 
 Sistema de permissões precisa de:
+
 - Definição de quais permissões existem
 - Atribuição de permissões a roles/usuários
 - Verificação em runtime
@@ -23,8 +24,8 @@ const PERMISSIONS = {
 }
 ```
 
-- **Pros:** Type-safe, autocomplete, sem consulta ao banco
-- **Contras:** Deploy pra adicionar permissão, não dá pra criar roles dinamicamente
+- **Prós:** Type-safe, autocomplete, sem consulta ao banco
+- **Contras:** Deploy para adicionar permissão, não dá para criar roles dinamicamente
 
 ### B: Banco de dados
 
@@ -33,14 +34,14 @@ permissions (id, name, description)
 role_permissions (role_id, permission_id)
 ```
 
-- **Pros:** Dinâmico, admin pode criar roles/permissões
+- **Prós:** Dinâmico, admin pode criar roles/permissões
 - **Contras:** Typo em nome de permissão não é pego em compile time, lookup em toda checagem
 
 ### C: Híbrido (definição em código, atribuição em banco)
 
 Permissões definidas em código (enum/const). Roles e atribuições em banco.
 
-- **Pros:** Permissões são type-safe, roles são dinâmicas
+- **Prós:** Permissões são type-safe, roles são dinâmicas
 - **Contras:** Nova permissão requer deploy (aceitável)
 
 ## Análise
@@ -48,6 +49,7 @@ Permissões definidas em código (enum/const). Roles e atribuições em banco.
 Permissões novas são raras (quando adiciona feature nova). Roles novas são frequentes (cliente quer perfil custom).
 
 Híbrido:
+
 - `users:edit` em código - pego em compile se errar
 - Role "Suporte N2" criada pelo admin - flexível
 

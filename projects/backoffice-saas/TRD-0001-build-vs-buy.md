@@ -5,7 +5,8 @@
 
 ## Contexto
 
-Precisamos de backoffice pra 4 produtos. Opções:
+Precisamos de backoffice para 4 produtos. Opções:
+
 1. Cada produto faz o seu
 2. Usar solução pronta (AdminJS, Retool, Forest Admin)
 3. Construir framework interno
@@ -14,36 +15,37 @@ Precisamos de backoffice pra 4 produtos. Opções:
 
 ### A: Backoffice por produto
 
-- **Pros:** Autonomia total, sem dependência
+- **Prós:** Autonomia total, sem dependência
 - **Contras:** Retrabalho, inconsistência, manutenção multiplicada
 
 ### B: AdminJS (open source)
 
-- **Pros:** Pronto, customizável, comunidade
-- **Contras:** Adapter limitado pro Prisma, visual não alinhado, customização profunda é difícil
+- **Prós:** Pronto, customizável, comunidade
+- **Contras:** Adapter limitado para o Prisma, visual não alinhado, customização profunda é difícil
 
 ### C: Retool (SaaS)
 
-- **Pros:** Muito rápido pra prototipar, drag-and-drop
+- **Prós:** Muito rápido para prototipar, drag-and-drop
 - **Contras:** Custo por usuário alto ($$$), lock-in, dados sensíveis em terceiro
 
 ### D: Forest Admin (SaaS)
 
-- **Pros:** Conecta direto no banco, UI pronta
+- **Prós:** Conecta direto no banco, UI pronta
 - **Contras:** Custo alto, nuvem deles, customização limitada
 
 ### E: Framework próprio
 
-- **Pros:** Controle total, alinhado com stack, sem custo por usuário
+- **Prós:** Controle total, alinhado com stack, sem custo por usuário
 - **Contras:** Tempo de desenvolvimento, manutenção interna
 
 ## Análise
 
 Custo de Retool: $50/usuário/mês. Com 20 usuários = $12k/ano.
-Tempo pra construir framework básico: ~3 meses.
+Tempo para construir framework básico: ~3 meses.
 Custo interno: menor que 1 ano de Retool.
 
 Além disso:
+
 - Dados sensíveis (PII, pagamentos) ficam internos
 - Customização profunda quando necessário
 - Integração nativa com auth existente
@@ -53,6 +55,7 @@ Além disso:
 **Framework próprio** com CRUD dinâmico.
 
 Escopo inicial:
+
 - CRUD via metadata
 - Permissões granulares
 - Audit log

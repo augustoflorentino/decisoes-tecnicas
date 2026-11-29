@@ -13,7 +13,7 @@ Backend de marketplace B2C focado em redução de desperdício. Produtos próxim
 
 - [ADR-0001 - Consistência de estoque em alta concorrência](ADR-0001-consistencia-estoque.md)
 - [ADR-0002 - Cache multi-camada com invalidação seletiva](ADR-0002-cache-multi-camada.md)
-- [ADR-0003 - Soft delete com anonimização pra LGPD](ADR-0003-soft-delete-lgpd.md)
+- [ADR-0003 - Soft delete com anonimização para LGPD](ADR-0003-soft-delete-lgpd.md)
 - [ADR-0004 - Particionamento de tabelas de histórico](ADR-0004-particionamento-historico.md)
 - [ADR-0005 - Cálculo de preço dinâmico baseado em validade](ADR-0005-preco-dinamico-validade.md)
 

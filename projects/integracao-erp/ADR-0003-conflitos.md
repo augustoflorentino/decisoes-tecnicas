@@ -8,10 +8,11 @@
 Mesmo registro editado nos dois sistemas entre syncs.
 
 Exemplo:
+
 - 10:00 - Produto no ERP: preço = 100
 - 10:00 - Produto no nosso: preço = 100
-- 10:05 - Usuário no ERP altera pra 110
-- 10:07 - Usuário no nosso altera pra 95
+- 10:05 - Usuário no ERP altera para 110
+- 10:07 - Usuário no nosso altera para 95
 - 10:10 - Sync roda. Qual preço vale?
 
 ## Decisão
@@ -34,6 +35,7 @@ sync_conflicts (
 ```
 
 Regras por tipo de campo:
+
 - Preço: ERP é fonte de verdade (last-write do ERP ganha)
 - Estoque: ERP é fonte de verdade
 - Descrição marketing: nosso sistema é fonte de verdade
@@ -43,17 +45,20 @@ Conflito detectado: registra, aplica regra, notifica se necessário.
 
 ## Justificativa
 
-**Last-write-wins simples (timestamp)**
+### Last-write-wins simples (timestamp)
+
 - Fácil de implementar
 - Mas campo errado pode ganhar
 - Clock skew entre sistemas
 
-**Manual sempre (bloqueia até resolver)**
+### Manual sempre (bloqueia até resolver)
+
 - Consistência garantida
 - Mas operador vira gargalo
 - UX ruim
 
-**Fonte de verdade por campo**
+### Fonte de verdade por campo
+
 - Regra de negócio define quem manda
 - Automático na maioria dos casos
 - Manual só quando ambíguo
@@ -62,5 +67,5 @@ Conflito detectado: registra, aplica regra, notifica se necessário.
 
 - Conflitos de preço: ERP sempre ganha (fiscalidade)
 - Conflitos de descrição: nosso sistema ganha (marketing)
-- Log de conflitos pra auditoria
+- Log de conflitos para auditoria
 - Dashboard mostra conflitos do dia

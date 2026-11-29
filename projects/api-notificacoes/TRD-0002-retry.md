@@ -5,9 +5,10 @@
 
 ## Contexto
 
-Notificação pedida pra 3 canais: email, SMS, push. Email falha (SendGrid fora). O que fazer?
+Notificação pedida para 3 canais: email, SMS, push. Email falha (SendGrid fora). O que fazer?
 
 Opções de retry:
+
 1. Retry só o email, SMS e push já foram
 2. Retry a notificação inteira (reenvia tudo)
 
@@ -15,30 +16,32 @@ Opções de retry:
 
 ### A: Retry global (notificação inteira)
 
-- **Pros:** Simples, lógica única
+- **Prós:** Simples, lógica única
 - **Contras:** Reenvia canais que já deram certo, spam
 
 ### B: Retry por canal (independente)
 
-- **Pros:** Só retenta o que falhou, sem spam
+- **Prós:** Só retenta o que falhou, sem spam
 - **Contras:** Mais complexo, precisa trackear status por canal
 
 ### C: Retry por canal com compensação
 
 Se um canal crítico falha após N tentativas, tenta canal alternativo.
 
-- **Pros:** Maximiza chance de entrega
+- **Prós:** Maximiza chance de entrega
 - **Contras:** Pode entregar por canal não preferido
 
 ## Análise
 
 Cenário real:
+
 - Notificação importante: email (principal) + push (backup)
 - Email falha, push funciona
 - Retry global: push duplicado
 - Retry por canal: só email retenta
 
 Outro cenário:
+
 - OTP só por SMS
 - SMS falha (Twilio fora)
 - Retry por canal: tenta 3x, falha
@@ -49,6 +52,7 @@ Outro cenário:
 **Retry por canal** com fallback configurável.
 
 Cada canal tem:
+
 - Retry próprio (3 tentativas, backoff exponencial)
 - Status independente (sent, failed, pending)
 - Fallback opcional (se SMS falhar, tenta WhatsApp)
@@ -56,6 +60,7 @@ Cada canal tem:
 Notificação só é "failed" se todos os canais falharam.
 
 Configuração por tipo de notificação:
+
 ```json
 {
   "type": "otp",
@@ -67,5 +72,5 @@ Configuração por tipo de notificação:
 
 ## Riscos
 
-- Fallback pra canal mais caro - mitigação: alerta de custo, limite de fallback por dia
+- Fallback para canal mais caro - mitigação: alerta de custo, limite de fallback por dia
 - Complexidade de status - mitigação: estado bem definido, dashboard claro

@@ -6,6 +6,7 @@
 ## Contexto
 
 Sincronização com ERP falha por vários motivos:
+
 - ERP fora do ar (manutenção noturna)
 - Timeout (operação pesada)
 - Erro de validação (dado inválido no ERP)
@@ -33,28 +34,32 @@ sync_jobs (
 ```
 
 Estratégia de retry por tipo de erro:
+
 - Timeout/5xx: retry com backoff (1min, 5min, 30min, 2h)
 - Rate limit: retry após janela informada pelo ERP
 - Validação (4xx): dead letter imediato (não vai resolver com retry)
 - Desconhecido: retry 3x, depois dead letter
 
-Dead letter queue tem dashboard pra operador revisar e reprocessar manualmente.
+Dead letter queue tem dashboard para operador revisar e reprocessar manualmente.
 
 ## Justificativa
 
-**Retry infinito**
+### Retry infinito
+
 - Nunca perde dado
 - Mas fila cresce se ERP fica fora por dias
 - Esconde problemas
 
-**Fail fast (sem retry)**
+### Fail fast (sem retry)
+
 - Simples
 - Mas perde dado em falha transiente
 - Usuário tem que reenviar manualmente
 
-**Retry com limite + dead letter**
+### Retry com limite + dead letter
+
 - Falhas transitórias resolvem sozinhas
-- Falhas permanentes vão pra análise
+- Falhas permanentes vão para análise
 - Fila não cresce infinitamente
 
 ## Consequências

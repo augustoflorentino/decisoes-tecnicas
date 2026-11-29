@@ -6,12 +6,14 @@
 ## Contexto
 
 Temos 4 produtos internos. Cada um integra com providers de notificação diretamente:
+
 - Produto A: SendGrid + Firebase
 - Produto B: Mailgun + OneSignal
 - Produto C: SendGrid + Twilio
 - Produto D: nenhum (quer adicionar)
 
 Problemas:
+
 - Credenciais espalhadas
 - Lógica de retry duplicada
 - Sem visibilidade consolidada
@@ -21,40 +23,43 @@ Problemas:
 
 ### A: Manter cada produto com seus providers
 
-- **Pros:** Autonomia, sem dependência de serviço central
+- **Prós:** Autonomia, sem dependência de serviço central
 - **Contras:** Duplicação, inconsistência, custo de manutenção
 
 ### B: Biblioteca compartilhada
 
-- **Pros:** Reutiliza código, cada produto ainda é independente
-- **Contras:** Versionamento de lib, deploy pra atualizar, ainda precisa de credenciais em cada lugar
+- **Prós:** Reutiliza código, cada produto ainda é independente
+- **Contras:** Versionamento de lib, deploy para atualizar, ainda precisa de credenciais em cada lugar
 
 ### C: Serviço centralizado de notificações
 
-- **Pros:** Um lugar pra credenciais, métricas consolidadas, evolui uma vez
+- **Prós:** Um lugar para credenciais, métricas consolidadas, evolui uma vez
 - **Contras:** Ponto único de falha, dependência entre times, latência adicional
 
 ## Análise
 
 Custo atual:
+
 - 3 integrações com SendGrid diferentes (código similar)
 - 2 implementações de retry com bugs diferentes
 - Nenhuma visibilidade de "quantas notificações enviamos no total"
-- Produto D vai levar 2 sprints pra integrar do zero
+- Produto D vai levar 2 sprints para integrar do zero
 
 Serviço centralizado:
+
 - Produto D integra em 2 dias (uma API)
 - Métricas de todos os produtos em um dashboard
 - Troca de provider (ex: SendGrid -> Resend) em um lugar
 
-Risco de ponto único de falha é real. Mitigação: circuit breaker nos produtos, fallback pra envio direto em emergência.
+Risco de ponto único de falha é real. Mitigação: circuit breaker nos produtos, fallback para envio direto em emergência.
 
 ## Decisão
 
 **Serviço centralizado de notificações** (este projeto).
 
 API simples:
-```
+
+```text
 POST /notifications
 {
   "type": "order_update",

@@ -17,13 +17,14 @@ Sistema vai ter múltiplas instâncias (números) de clientes diferentes. Cada u
 
 Rate limiting com sliding window log no Redis, por instância.
 
-```
+```text
 Chave: ratelimit:{instance_id}
 Tipo: sorted set
 Score: timestamp do envio
 ```
 
 Antes de enviar:
+
 1. Remove entradas mais velhas que 60s
 2. Conta entradas restantes
 3. Se < 60, envia e adiciona timestamp
@@ -31,21 +32,24 @@ Antes de enviar:
 
 ## Justificativa
 
-**Fixed window (contador por minuto)**
+### Fixed window (contador por minuto)
+
 - Problema de borda: 60 msgs no segundo 59, mais 60 no segundo 61 = 120 em 2 segundos
 - WhatsApp vê burst, bane
 
-**Token bucket**
+### Token bucket
+
 - Mais complexo de implementar
 - Permite burst controlado, mas queremos evitar burst completamente
 
-**Sliding window log**
+### Sliding window log
+
 - Janela real de 60 segundos
 - Sem problema de borda
-- Redis sorted set é eficiente pra isso
+- Redis sorted set é eficiente para isso
 - Fácil de debugar (vê exatamente quando cada msg foi)
 
-Trade-off: usa mais memória que contador simples. Aceitável pro volume (~1KB por instância ativa).
+Trade-off: usa mais memória que contador simples. Aceitável para o volume (~1KB por instância ativa).
 
 ## Consequências
 

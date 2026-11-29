@@ -10,6 +10,7 @@ Três domínios principais: vendedor, cliente, admin. Cada um com regras diferen
 Questão: separar em serviços desde o início ou começar monolito?
 
 Restrições:
+
 - Time de 3 devs
 - Precisa entregar MVP em 3 meses
 - Domínios ainda não estão 100% definidos
@@ -17,15 +18,18 @@ Restrições:
 ## Opções
 
 ### A: Microservices desde o início
-- **Pros:** Escala independente, deploys isolados, fronteiras claras
+
+- **Prós:** Escala independente, deploys isolados, fronteiras claras
 - **Contras:** Overhead de infra, complexidade de comunicação, latência entre serviços, debugging distribuído
 
 ### B: Monolito modular
-- **Pros:** Deploy simples, debugging fácil, refatorar barato, time pequeno consegue manter
+
+- **Prós:** Deploy simples, debugging fácil, refatorar barato, time pequeno consegue manter
 - **Contras:** Escala junto (tudo ou nada), acoplamento pode crescer se não cuidar
 
 ### C: Monolito agora, microservices depois
-- **Pros:** Velocidade agora, aprende o domínio, extrai quando tiver certeza
+
+- **Prós:** Velocidade agora, aprende o domínio, extrai quando tiver certeza
 - **Contras:** Migração dolorosa se deixar acoplar demais
 
 ## Decisão

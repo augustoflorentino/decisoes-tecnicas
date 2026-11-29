@@ -6,6 +6,7 @@
 ## Contexto
 
 Backoffice usado por vários perfis:
+
 - Suporte: vê usuários, não edita pagamentos
 - Financeiro: vê e edita pagamentos, não vê dados sensíveis
 - Admin: tudo
@@ -17,7 +18,7 @@ Sistema simples de roles (admin/user) não cobre esses casos.
 
 Permissões granulares: recurso + ação.
 
-```
+```text
 users:view
 users:edit
 users:delete
@@ -27,7 +28,8 @@ logs:view
 ```
 
 Roles agrupam permissões:
-```
+
+```text
 role:support = [users:view, orders:view, orders:edit]
 role:finance = [payments:*, reports:view]
 role:admin = [*:*]
@@ -36,22 +38,26 @@ role:admin = [*:*]
 Usuário pode ter role + permissões extras (ou revogadas).
 
 Verificação em dois pontos:
+
 1. API: middleware checa permissão antes de processar
 2. UI: esconde botões/menus que usuário não pode usar
 
 ## Justificativa
 
-**Roles fixas (admin, editor, viewer)**
+### Roles fixas (admin, editor, viewer)
+
 - Simples
 - Mas não cobre casos intermediários
 - Criação de roles específicas prolifera
 
-**ACL por registro (user X pode ver order Y)**
+### ACL por registro (user X pode ver order Y)
+
 - Granularidade máxima
 - Mas complexidade alta
 - Performance de checagem ruim
 
-**RBAC com permissões granulares**
+### RBAC com permissões granulares
+
 - Flexibilidade boa
 - Performance ok (cache de permissões)
 - Modelo mental claro (recurso:ação)

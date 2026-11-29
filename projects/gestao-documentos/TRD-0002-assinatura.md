@@ -6,6 +6,7 @@
 ## Contexto
 
 Sistema precisa permitir assinatura de documentos. Clientes variam:
+
 - Empresa que precisa de validade jurídica plena (ICP-Brasil)
 - Startup que quer só rastreabilidade (quem assinou quando)
 
@@ -13,27 +14,29 @@ Sistema precisa permitir assinatura de documentos. Clientes variam:
 
 ### A: Apenas assinatura simples (click to sign)
 
-- **Pros:** UX simples, sem certificado, gratuito
+- **Prós:** UX simples, sem certificado, gratuito
 - **Contras:** Sem validade jurídica garantida, fácil de contestar
 
 ### B: Apenas ICP-Brasil
 
-- **Pros:** Validade jurídica plena, aceito em qualquer órgão
+- **Prós:** Validade jurídica plena, aceito em qualquer órgão
 - **Contras:** Usuário precisa de certificado (e-CPF), UX complexa, custo
 
 ### C: Ambos (usuário escolhe)
 
-- **Pros:** Atende todos os casos
+- **Prós:** Atende todos os casos
 - **Contras:** Complexidade de implementação, dois fluxos
 
 ## Análise
 
 Legislação brasileira (MP 2.200-2):
+
 - ICP-Brasil tem presunção de validade (inversão de ônus da prova)
 - Assinatura simples é válida se partes concordarem
 - Contratos até certo valor não exigem ICP
 
 Casos de uso:
+
 - Contrato de trabalho: ICP-Brasil preferível
 - Aceite de termos de uso: simples é suficiente
 - Laudo médico: ICP-Brasil exigido por lei
@@ -43,11 +46,13 @@ Casos de uso:
 **Ambos os tipos de assinatura**, selecionável por tipo de documento.
 
 Assinatura simples:
+
 - Captura: IP, timestamp, hash do documento, aceite explícito
 - Armazena evidência em log imutável
 - Envelope de assinatura anexado ao PDF
 
 Assinatura ICP-Brasil:
+
 - Integração com certificado A1 (arquivo) ou A3 (token/cartão)
 - Assinatura no padrão PAdES (PDF)
 - Validação via cadeia ICP-Brasil

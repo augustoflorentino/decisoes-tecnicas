@@ -15,6 +15,7 @@ Problema: query sobre 30 dias de dados com 100M eventos é lenta, mesmo no Click
 Agregações pré-computadas em janelas fixas via materialized views.
 
 Janelas:
+
 - Por minuto (últimas 24 horas)
 - Por hora (últimos 30 dias)
 - Por dia (histórico completo)
@@ -38,26 +39,30 @@ Queries do dashboard usam a view agregada, não a tabela raw.
 
 ## Justificativa
 
-**Query-time aggregation sempre**
+### Query-time aggregation sempre
+
 - Flexibilidade máxima (qualquer corte de dados)
-- Mas lento pra dashboards
+- Mas lento para dashboards
 - Custo de CPU alto
 - Não escala com volume
 
-**Cache de queries**
+### Cache de queries
+
 - Ajuda em repetição exata
 - Mas qualquer parâmetro diferente invalida
-- TTL curto pra dados real-time
+- TTL curto para dados real-time
 
-**Pré-agregação em janelas**
+### Pré-agregação em janelas
+
 - Dashboard instantâneo
 - Custo de storage marginal (agregado é pequeno)
 - Trade-off em flexibilidade (só cortes pré-definidos)
 
-**Cubos OLAP (Druid style)**
+### Cubos OLAP (Druid style)
+
 - Flexibilidade máxima com performance
 - Mas complexidade de operação alta
-- Overkill pro caso de uso
+- Overkill para o caso de uso
 
 Trade-off aceito: queries ad-hoc sobre dados raw continuam lentas. Aceitável porque 95% do uso é via dashboard com dimensões conhecidas.
 

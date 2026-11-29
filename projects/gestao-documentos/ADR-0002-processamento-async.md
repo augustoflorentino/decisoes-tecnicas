@@ -6,10 +6,11 @@
 ## Contexto
 
 Upload de documento dispara processamentos:
+
 - Extração de texto (OCR)
 - Geração de thumbnail
 - Validação de assinatura (se PDF assinado)
-- Indexação pra busca
+- Indexação para busca
 
 Alguns demoram segundos, outros minutos. Usuário não pode esperar.
 
@@ -31,6 +32,7 @@ document_jobs (
 ```
 
 Fluxo:
+
 1. Upload completo -> cria documento com status=uploaded
 2. Enfileira jobs de processamento
 3. Workers processam async
@@ -38,7 +40,8 @@ Fluxo:
 5. Documento fica status=ready quando todos jobs terminam
 
 UI mostra progresso:
-```
+
+```text
 [✓] Upload
 [✓] Gerando preview
 [◌] Extraindo texto
@@ -47,21 +50,24 @@ UI mostra progresso:
 
 ## Justificativa
 
-**Processamento síncrono**
+### Processamento síncrono
+
 - Simples
 - Mas timeout em arquivos grandes
 - Experiência ruim (usuário espera minutos)
 
-**Fire-and-forget (sem tracking)**
-- Rápido pra usuário
+### Fire-and-forget (sem tracking)
+
+- Rápido para usuário
 - Mas sem visibilidade do progresso
 - Erro silencioso
 
-**Async com status tracking**
+### Async com status tracking
+
 - Usuário recebe feedback imediato
 - Progresso visível
 - Retry de jobs falhos
-- Dashboard de jobs pra ops
+- Dashboard de jobs para ops
 
 ## Consequências
 

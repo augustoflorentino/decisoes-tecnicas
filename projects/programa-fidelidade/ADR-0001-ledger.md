@@ -7,6 +7,7 @@
 ## Contexto
 
 Pontos são acumulados, resgatados, expiram, podem ser estornados. Precisa de:
+
 - Saldo atual correto
 - Histórico de movimentações
 - Auditoria (de onde veio cada ponto)
@@ -39,13 +40,15 @@ point_transactions (
 ```
 
 Regras:
+
 - Toda transação: debita uma conta, credita outra
 - Soma de todos débitos = soma de todos créditos (invariante)
 - Saldo = créditos - débitos da conta
 - Campo balance é cache (recalculável)
 
 Exemplo de acúmulo:
-```
+
+```text
 Debit: campaign:blackfriday (origem dos pontos)
 Credit: customer:123 (recebe pontos)
 Amount: 1000
@@ -53,17 +56,20 @@ Amount: 1000
 
 ## Justificativa
 
-**Campo saldo simples**
+### Campo saldo simples
+
 - UPDATE balance = balance + X
 - Mas se transação falhar no meio, saldo fica errado
 - Sem histórico de origem
 
-**Log de eventos (event sourcing)**
+### Log de eventos (event sourcing)
+
 - Histórico completo
 - Mas saldo precisa ser calculado sempre
 - Sem garantia de balanço
 
-**Double-entry ledger**
+### Double-entry ledger
+
 - Consistência por design (débito = crédito)
 - Histórico completo
 - Auditoria trivial

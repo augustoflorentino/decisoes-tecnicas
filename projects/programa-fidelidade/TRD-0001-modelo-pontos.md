@@ -8,6 +8,7 @@
 O que são "pontos" no sistema?
 
 Duas visões:
+
 1. Moeda virtual (acumula, gasta, tem saldo)
 2. Score/XP (só sobe, determina nível)
 
@@ -15,52 +16,55 @@ Duas visões:
 
 ### A: Pontos como score (só acumula)
 
-```
+```text
 Cliente ganha 100 pontos
 Saldo: 100
 Cliente "resgata" prêmio de 50 pontos
 Saldo: 100 (não muda, só desbloqueia prêmio)
 ```
 
-- **Pros:** Simples, gamificação pura, cliente nunca "perde"
+- **Prós:** Simples, gamificação pura, cliente nunca "perde"
 - **Contras:** Não funciona como moeda, resgate ilimitado uma vez destravado
 
 ### B: Pontos como moeda (acumula e gasta)
 
-```
+```text
 Cliente ganha 100 pontos
 Saldo: 100
 Cliente resgata prêmio de 50 pontos
 Saldo: 50
 ```
 
-- **Pros:** Modelo econômico real, incentiva acúmulo, resgate tem custo
+- **Prós:** Modelo econômico real, incentiva acúmulo, resgate tem custo
 - **Contras:** Cliente "perde" pontos ao resgatar, precisa de contabilidade
 
 ### C: Dois tipos (XP + coins)
 
-```
+```text
 Compra gera:
 - 100 XP (determina nível, não gasta)
 - 100 coins (resgatável)
 ```
 
-- **Pros:** Nível permanente, moeda pra resgates
+- **Prós:** Nível permanente, moeda para resgates
 - **Contras:** Complexidade, usuário confuso
 
 ## Análise
 
 Objetivo do programa:
+
 - Incentivar compras recorrentes
 - Premiar fidelidade
 - Custo controlado de prêmios
 
 Pontos como score:
+
 - Usuário resgata tudo de uma vez, some
-- Sem incentivo pra continuar depois de atingir nível
+- Sem incentivo para continuar depois de atingir nível
 
 Pontos como moeda:
-- Precisa continuar comprando pra manter saldo
+
+- Precisa continuar comprando para manter saldo
 - Cada resgate incentiva novo acúmulo
 - Custo de prêmios é previsível (X pontos = Y reais)
 

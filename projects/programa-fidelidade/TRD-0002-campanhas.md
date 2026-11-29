@@ -6,6 +6,7 @@
 ## Contexto
 
 Marketing quer criar campanhas promocionais:
+
 - "Pontos em dobro no fim de semana"
 - "Triple points em compras acima de R$ 200"
 - "Bônus de 500 pontos na primeira compra do mês"
@@ -16,12 +17,12 @@ Quem cria essas regras? Como são processadas?
 
 ### A: Hardcoded (dev implementa cada campanha)
 
-- **Pros:** Flexibilidade total, qualquer lógica possível
-- **Contras:** Deploy pra cada campanha, dev vira gargalo
+- **Prós:** Flexibilidade total, qualquer lógica possível
+- **Contras:** Deploy para cada campanha, dev vira gargalo
 
 ### B: Engine de regras genérica (tipo Drools)
 
-- **Pros:** Marketing cria regras sem dev, muito flexível
+- **Prós:** Marketing cria regras sem dev, muito flexível
 - **Contras:** Curva de aprendizado alta, debug difícil, overkill
 
 ### C: Templates de campanha configuráveis
@@ -39,12 +40,13 @@ Quem cria essas regras? Como são processadas?
 }
 ```
 
-- **Pros:** UI simples, tipos comuns cobertos, sem dev pra maioria
+- **Prós:** UI simples, tipos comuns cobertos, sem dev para maioria
 - **Contras:** Campanhas muito custom precisam de novo tipo
 
 ## Análise
 
 80% das campanhas são variações de:
+
 - Multiplicador (2x, 3x pontos)
 - Bônus fixo (ganhe X pontos)
 - Condição de valor mínimo
@@ -53,19 +55,21 @@ Quem cria essas regras? Como são processadas?
 
 Templates cobrem esses casos. Os 20% restantes (campanha maluca do CEO) podem ser hardcoded.
 
-Engine genérica é overhead desnecessário pra volume de campanhas (~10/mês).
+Engine genérica é overhead desnecessário para volume de campanhas (~10/mês).
 
 ## Decisão
 
 **Templates de campanha** com tipos pré-definidos.
 
 Tipos iniciais:
+
 - `multiplier`: multiplica pontos por fator
 - `bonus`: adiciona pontos fixos
 - `first_purchase`: bônus na primeira compra
 - `category_boost`: multiplicador por categoria
 
 Condições combináveis:
+
 - Período (data início/fim)
 - Dia da semana
 - Horário
@@ -73,7 +77,7 @@ Condições combináveis:
 - Categoria de produto
 - Cliente novo vs recorrente
 
-UI de criação de campanha com dropdowns e campos. Deploy zero pra casos comuns.
+UI de criação de campanha com dropdowns e campos. Deploy zero para casos comuns.
 
 ## Riscos
 
